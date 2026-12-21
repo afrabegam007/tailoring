@@ -11,7 +11,7 @@ async function start() {
   }
 
   const app = createApp();
-  app.listen(env.port, () => {
+  app.listen(process.env.PORT || 5000, '0.0.0.0', () => {
     console.log(`Ninila Designs API running on port ${env.port} (${env.nodeEnv})`);
   });
 }

@@ -15,6 +15,8 @@ import bookingRoutes from './routes/bookingRoutes.js';
 import customerRoutes from './routes/customerRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import { publicReviewRouter, adminReviewRouter } from './routes/reviewRoutes.js';
+import serviceDesignRoutes from './routes/serviceDesignRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -57,6 +59,13 @@ export function createApp() {
   app.use('/uploads', express.static(path.resolve(env.uploadDir)));
 
   // Health check for Docker and monitoring
+  app.get('/', (_req, res) => {
+    return res.status(200).json({
+      success: true,
+      message: 'Ninila Designs API is running',
+    });
+  });
+
   app.get('/api/health', async (_req, res) => {
     try {
       await query('SELECT 1');
@@ -72,7 +81,10 @@ export function createApp() {
   app.use('/api/bookings', bookingRoutes);
   app.use('/api/customers', customerRoutes);
   app.use('/api/enquiries', enquiryRoutes);
+  app.use('/api/admin/service-designs', serviceDesignRoutes);
+  app.use('/api/admin/reviews', adminReviewRouter);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/reviews', publicReviewRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

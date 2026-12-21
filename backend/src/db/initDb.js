@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'url';
 import { env } from '../config/env.js';
 import { getPool } from '../config/db.js';
+import { SEED_SERVICE_DESIGNS } from './seedServiceDesigns.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -251,6 +252,27 @@ export async function initializeDatabase(pool = getPool()) {
           adminId,
         ]
       );
+    }
+  }
+
+  // Seed service_designs if empty
+  const designsCount = await pool.query('SELECT COUNT(*)::int AS count FROM service_designs');
+  if (designsCount.rows[0].count === 0) {
+    const servicesRows = await pool.query('SELECT id, slug FROM services');
+    const slugToId = new Map(servicesRows.rows.map((r) => [r.slug, r.id]));
+
+    for (const [slug, designs] of Object.entries(SEED_SERVICE_DESIGNS)) {
+      const serviceId = slugToId.get(slug);
+      if (!serviceId) continue;
+
+      for (let i = 0; i < designs.length; i += 1) {
+        const d = designs[i];
+        await pool.query(
+          `INSERT INTO service_designs (service_id, design_name, category, description, image_url, sort_order)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [serviceId, d.design_name, d.category, d.description, d.image_url, i + 1]
+        );
+      }
     }
   }
 }

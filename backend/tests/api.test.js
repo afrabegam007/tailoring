@@ -171,4 +171,106 @@ describe('Ninila Designs REST API', () => {
     assert.equal(res.status, 201);
     assert.equal(res.body.item.secure_url, 'https://res.cloudinary.com/demo/image/upload/sample.jpg');
   });
+
+  it('POST /api/reviews validates input and saves new review as pending (hidden publicly)', async () => {
+    const badRes = await request(app).post('/api/reviews').send({
+      customer_name: '',
+      rating: 6,
+      review_text: '',
+    });
+    assert.equal(badRes.status, 400);
+
+    const createRes = await request(app).post('/api/reviews').send({
+      customer_name: 'Priya Dharshini',
+      rating: 5,
+      review_title: 'Stunning Aari Bridal Blouse',
+      review_text: 'Perfect fit and intricate antique gold zari finishing.',
+    });
+    assert.equal(createRes.status, 201);
+    assert.equal(createRes.body.review.status, 'pending');
+
+    const publicRes = await request(app).get('/api/reviews');
+    assert.equal(publicRes.status, 200);
+    assert.equal(publicRes.body.reviews.length, 0);
+    assert.equal(publicRes.body.summary.totalReviews, 0);
+    assert.equal(publicRes.body.summary.averageRating, 0);
+  });
+
+  it('Admin review endpoints require auth, allow approval, and update public summary', async () => {
+    const unauthRes = await request(app).get('/api/admin/reviews');
+    assert.equal(unauthRes.status, 401);
+
+    const listRes = await request(app)
+      .get('/api/admin/reviews')
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.reviews.length, 1);
+    const reviewId = listRes.body.reviews[0].id;
+
+    const approveRes = await request(app)
+      .patch(`/api/admin/reviews/${reviewId}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ status: 'approved' });
+    assert.equal(approveRes.status, 200);
+    assert.equal(approveRes.body.review.status, 'approved');
+
+    const publicRes = await request(app).get('/api/reviews');
+    assert.equal(publicRes.status, 200);
+    assert.equal(publicRes.body.reviews.length, 1);
+    assert.equal(publicRes.body.summary.totalReviews, 1);
+    assert.equal(publicRes.body.summary.averageRating, 5);
+    assert.equal(publicRes.body.summary.distribution['5'], 1);
+
+    const delRes = await request(app)
+      .delete(`/api/admin/reviews/${reviewId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(delRes.status, 200);
+  });
+
+  it('GET /api/services/aari-embroidery returns all 4 Aari categories and 20 seeded designs', async () => {
+    const res = await request(app).get('/api/services/aari-embroidery');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.service.slug, 'aari-embroidery');
+    assert.equal(res.body.designs.length, 20);
+    assert.deepEqual(res.body.categories, [
+      'Floral Aari Designs',
+      'Strip Aari Designs',
+      'Heavy Aari Designs',
+      'Light Aari Designs',
+    ]);
+  });
+
+  it('Admin service-designs endpoints protect routes, create, toggle active, and delete', async () => {
+    const unauthRes = await request(app).get('/api/admin/service-designs');
+    assert.equal(unauthRes.status, 401);
+
+    const createRes = await request(app)
+      .post('/api/admin/service-designs')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        service_id: firstServiceId,
+        design_name: 'Custom Lotus Zari Motif',
+        category: 'Floral Aari Designs',
+        description: 'Test lotus zari design',
+        image_url: '/images/aari-embroidery.jpg',
+      });
+    assert.equal(createRes.status, 201);
+    const designId = createRes.body.design.id;
+
+    // Hide design and verify it is excluded from public endpoint
+    const hideRes = await request(app)
+      .put(`/api/admin/service-designs/${designId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ is_active: false });
+    assert.equal(hideRes.status, 200);
+    assert.equal(hideRes.body.design.is_active, false);
+
+    const publicAfterHide = await request(app).get('/api/services/aari-embroidery');
+    assert.equal(publicAfterHide.body.designs.length, 20);
+
+    const delRes = await request(app)
+      .delete(`/api/admin/service-designs/${designId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    assert.equal(delRes.status, 200);
+  });
 });

@@ -54,6 +54,7 @@ export const api = {
     const qs = new URLSearchParams(params).toString();
     return request(`/services${qs ? `?${qs}` : ''}`);
   },
+  getServiceDetail: (slugOrId) => request(`/services/${encodeURIComponent(slugOrId)}`),
   getGallery: (category = '') => {
     const qs = category && category !== 'All' ? `?category=${encodeURIComponent(category)}` : '';
     return request(`/gallery${qs}`);
@@ -69,6 +70,12 @@ export const api = {
   },
   createEnquiry: (payload) =>
     request('/enquiries', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getReviews: () => request('/reviews'),
+  createReview: (payload) =>
+    request('/reviews', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -144,5 +151,36 @@ export const api = {
     request(`/enquiries/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
+    }),
+  getAdminReviews: (status = '') => {
+    const qs = status && status !== 'All' ? `?status=${encodeURIComponent(status)}` : '';
+    return request(`/admin/reviews${qs}`);
+  },
+  updateReviewStatus: (id, status) =>
+    request(`/admin/reviews/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+  deleteReview: (id) =>
+    request(`/admin/reviews/${id}`, {
+      method: 'DELETE',
+    }),
+  getAdminServiceDesigns: (serviceId = '') => {
+    const qs = serviceId ? `?service_id=${encodeURIComponent(serviceId)}` : '';
+    return request(`/admin/service-designs${qs}`);
+  },
+  createServiceDesign: (formData) =>
+    request('/admin/service-designs', {
+      method: 'POST',
+      body: formData,
+    }),
+  updateServiceDesign: (id, formData) =>
+    request(`/admin/service-designs/${id}`, {
+      method: 'PUT',
+      body: formData,
+    }),
+  deleteServiceDesign: (id) =>
+    request(`/admin/service-designs/${id}`, {
+      method: 'DELETE',
     }),
 };

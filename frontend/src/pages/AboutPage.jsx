@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Scissors, Sparkles, HeartHandshake, MapPin, ArrowRight } from 'lucide-react';
+import { WHATSAPP_URL } from '../components/WhatsAppButton';
 
 export default function AboutPage() {
   return (
@@ -28,12 +29,14 @@ export default function AboutPage() {
               individually measured, hand-finished, and inspected in our studio.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                to="/booking"
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-burgundy text-ivory text-xs uppercase tracking-[0.18em] font-medium hover:bg-wine transition-colors"
               >
-                Book a Studio Fitting <ArrowRight className="w-4 h-4" />
-              </Link>
+                Chat for a Studio Fitting <ArrowRight className="w-4 h-4" />
+              </a>
               <Link
                 to="/services"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-burgundy/35 text-burgundy text-xs uppercase tracking-[0.18em] font-medium hover:bg-ivory-warm transition-colors"
@@ -105,10 +108,10 @@ export default function AboutPage() {
             </p>
           </div>
           <Link
-            to="/contact"
+            to="/reviews"
             className="shrink-0 px-6 py-3 rounded-full bg-gold text-wine text-xs uppercase tracking-[0.18em] font-semibold hover:bg-gold-light transition-colors"
           >
-            Get Directions &amp; Enquire
+            Read Customer Reviews
           </Link>
         </div>
       </div>

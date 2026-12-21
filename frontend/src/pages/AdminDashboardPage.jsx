@@ -12,8 +12,11 @@ import {
   Trash2,
   Eye,
   X,
+  Star,
+  Check,
 } from 'lucide-react';
 import { api, getAuthToken, setAuthToken } from '../services/api';
+import StarRating from '../components/StarRating';
 
 const ORDER_STATUSES = ['Pending', 'Confirmed', 'In Progress', 'Ready', 'Delivered', 'Cancelled'];
 const ENQUIRY_STATUSES = ['New', 'Contacted', 'Resolved', 'Archived'];
@@ -51,21 +54,42 @@ export default function AdminDashboardPage() {
   });
 
   const [enquiries, setEnquiries] = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [reviewFilter, setReviewFilter] = useState('All');
+  const [serviceDesigns, setServiceDesigns] = useState([]);
+  const [designServiceFilter, setDesignServiceFilter] = useState('All');
+  const [newDesign, setNewDesign] = useState({
+    service_id: '',
+    design_name: '',
+    category: '',
+    description: '',
+    file: null,
+  });
   const [error, setError] = useState('');
 
   const loadAll = useCallback(async () => {
     try {
       const meRes = await api.getMe();
       setUser(meRes.user);
-      const [statsRes, bookingsRes, customersRes, servicesRes, galleryRes, enquiriesRes] =
-        await Promise.all([
-          api.getAdminStats(),
-          api.getBookings(),
-          api.getCustomers(),
-          api.getServices({ includeInactive: 'true' }),
-          api.getGallery(),
-          api.getEnquiries(),
-        ]);
+      const [
+        statsRes,
+        bookingsRes,
+        customersRes,
+        servicesRes,
+        galleryRes,
+        enquiriesRes,
+        reviewsRes,
+        designsRes,
+      ] = await Promise.all([
+        api.getAdminStats(),
+        api.getBookings(),
+        api.getCustomers(),
+        api.getServices({ includeInactive: 'true' }),
+        api.getGallery(),
+        api.getEnquiries(),
+        api.getAdminReviews(),
+        api.getAdminServiceDesigns(),
+      ]);
 
       setStats(statsRes.stats);
       setRecentBookings(statsRes.recentBookings || []);
@@ -74,6 +98,8 @@ export default function AdminDashboardPage() {
       setServices(servicesRes.services || []);
       setGallery(galleryRes.items || []);
       setEnquiries(enquiriesRes.enquiries || []);
+      setReviews(reviewsRes.reviews || []);
+      setServiceDesigns(designsRes.designs || []);
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         setAuthToken(null);
@@ -197,6 +223,71 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleReviewStatus = async (id, status) => {
+    try {
+      await api.updateReviewStatus(id, status);
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleDeleteReview = async (id) => {
+    try {
+      await api.deleteReview(id);
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleCreateServiceDesign = async (e) => {
+    e.preventDefault();
+    if (!newDesign.file) {
+      setError('Select an image file to upload for the design');
+      return;
+    }
+    try {
+      const fd = new FormData();
+      fd.append('service_id', newDesign.service_id);
+      fd.append('design_name', newDesign.design_name);
+      fd.append('category', newDesign.category);
+      fd.append('description', newDesign.description);
+      fd.append('image', newDesign.file);
+      await api.createServiceDesign(fd);
+      setNewDesign({
+        service_id: newDesign.service_id,
+        design_name: '',
+        category: '',
+        description: '',
+        file: null,
+      });
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleToggleDesignActive = async (design) => {
+    try {
+      const fd = new FormData();
+      fd.append('is_active', String(!design.is_active));
+      await api.updateServiceDesign(design.id, fd);
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleDeleteServiceDesign = async (id) => {
+    try {
+      await api.deleteServiceDesign(id);
+      await loadAll();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   const filteredBookings = bookings.filter((b) => {
     const matchesStatus = bookingFilter === 'All' || b.status === bookingFilter;
     const q = bookingSearch.trim().toLowerCase();
@@ -257,8 +348,10 @@ export default function AdminDashboardPage() {
             { id: 'bookings', label: 'Bookings & Orders', icon: ClipboardList },
             { id: 'customers', label: 'Customers', icon: Users },
             { id: 'services', label: 'Services & Pricing', icon: Scissors },
+            { id: 'designs', label: 'Service Designs', icon: ImageIcon },
             { id: 'gallery', label: 'Gallery CRUD', icon: ImageIcon },
             { id: 'enquiries', label: 'Enquiries', icon: MessageSquare },
+            { id: 'reviews', label: 'Reviews', icon: Star },
           ].map((t) => {
             const Icon = t.icon;
             return (
@@ -574,6 +667,143 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
+        {/* SERVICE DESIGNS TAB */}
+        {activeTab === 'designs' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={handleCreateServiceDesign}
+              className="riso-card rounded-2xl p-6 border border-gold/30 space-y-4"
+            >
+              <h2 className="font-serif text-2xl font-semibold text-wine">
+                Add Service Design (Cloudinary Upload)
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <select
+                  required
+                  value={newDesign.service_id}
+                  onChange={(e) => setNewDesign({ ...newDesign, service_id: e.target.value })}
+                  className="px-3.5 py-2 rounded-xl bg-ivory border border-gold/35 text-sm"
+                >
+                  <option value="">Select Service</option>
+                  {services.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  required
+                  placeholder="Design Name"
+                  value={newDesign.design_name}
+                  onChange={(e) => setNewDesign({ ...newDesign, design_name: e.target.value })}
+                  className="px-3.5 py-2 rounded-xl bg-ivory border border-gold/35 text-sm"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Category (e.g., Floral Aari Designs)"
+                  value={newDesign.category}
+                  onChange={(e) => setNewDesign({ ...newDesign, category: e.target.value })}
+                  className="px-3.5 py-2 rounded-xl bg-ivory border border-gold/35 text-sm"
+                />
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) =>
+                    setNewDesign({ ...newDesign, file: e.target.files?.[0] || null })
+                  }
+                  className="text-xs text-wine"
+                />
+              </div>
+              <textarea
+                rows={2}
+                required
+                placeholder="Design description..."
+                value={newDesign.description}
+                onChange={(e) => setNewDesign({ ...newDesign, description: e.target.value })}
+                className="w-full px-3.5 py-2 rounded-xl bg-ivory border border-gold/35 text-sm"
+              />
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-full bg-burgundy text-ivory text-xs uppercase tracking-wider font-medium"
+              >
+                Upload Design to Collection
+              </button>
+            </form>
+
+            <div className="riso-card rounded-2xl p-5 border border-gold/30 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-serif text-2xl font-semibold text-wine">
+                  Existing Service Designs
+                </h2>
+                <select
+                  value={designServiceFilter}
+                  onChange={(e) => setDesignServiceFilter(e.target.value)}
+                  className="px-3 py-1.5 rounded-lg bg-ivory border border-gold/35 text-xs"
+                >
+                  <option value="All">All Services</option>
+                  {services.map((s) => (
+                    <option key={s.id} value={String(s.id)}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {serviceDesigns
+                  .filter(
+                    (d) =>
+                      designServiceFilter === 'All' ||
+                      String(d.service_id) === designServiceFilter
+                  )
+                  .map((d) => (
+                    <div
+                      key={d.id}
+                      className="p-3 rounded-xl bg-ivory border border-gold/25 flex flex-col justify-between gap-3"
+                    >
+                      <div>
+                        <img
+                          src={d.image_url}
+                          alt={d.design_name}
+                          className="w-full aspect-[4/3] object-cover rounded-lg"
+                        />
+                        <span className="block text-[10px] uppercase tracking-wider text-magenta font-semibold mt-2">
+                          {d.service_title} • {d.category}
+                        </span>
+                        <h3 className="font-serif text-lg font-semibold text-wine">
+                          {d.design_name}
+                        </h3>
+                        <p className="text-xs text-wine/70 mt-1 line-clamp-2">{d.description}</p>
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-gold/20">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleDesignActive(d)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-mono ${
+                            d.is_active
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {d.is_active ? 'Active' : 'Hidden'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteServiceDesign(d.id)}
+                          className="text-xs text-rose-700 hover:text-rose-900 inline-flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* GALLERY CRUD TAB */}
         {activeTab === 'gallery' && (
           <div className="space-y-6">
@@ -685,6 +915,103 @@ export default function AdminDashboardPage() {
                     </select>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* REVIEWS MODERATION TAB */}
+        {activeTab === 'reviews' && (
+          <div className="riso-card rounded-2xl p-5 border border-gold/30 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-2xl font-semibold text-wine">
+                Customer Reviews Moderation
+              </h2>
+              <div className="flex flex-wrap gap-1.5">
+                {['All', 'pending', 'approved', 'rejected'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setReviewFilter(st)}
+                    className={`px-3 py-1 rounded-full text-xs capitalize ${
+                      reviewFilter === st
+                        ? 'bg-burgundy text-ivory'
+                        : 'bg-ivory border border-gold/30 text-wine/75'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {reviews.filter((r) => reviewFilter === 'All' || r.status === reviewFilter).length ===
+            0 ? (
+              <p className="text-sm text-wine/65">No reviews found for this filter.</p>
+            ) : (
+              <div className="space-y-3">
+                {reviews
+                  .filter((r) => reviewFilter === 'All' || r.status === reviewFilter)
+                  .map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="p-4 rounded-xl bg-ivory border border-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <strong className="text-wine">{rev.customer_name}</strong>
+                          <StarRating value={rev.rating} readOnly size="sm" />
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-mono uppercase ${
+                              rev.status === 'approved'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : rev.status === 'rejected'
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {rev.status}
+                          </span>
+                        </div>
+                        {rev.review_title && (
+                          <p className="text-sm font-semibold text-burgundy">{rev.review_title}</p>
+                        )}
+                        <p className="text-sm text-wine/80">{rev.review_text}</p>
+                        <span className="block text-[11px] font-mono text-wine/50">
+                          {new Date(rev.created_at).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {rev.status !== 'approved' && (
+                          <button
+                            type="button"
+                            onClick={() => handleReviewStatus(rev.id, 'approved')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-medium hover:bg-emerald-800"
+                          >
+                            <Check className="w-3.5 h-3.5" /> Approve
+                          </button>
+                        )}
+                        {rev.status !== 'rejected' && (
+                          <button
+                            type="button"
+                            onClick={() => handleReviewStatus(rev.id, 'rejected')}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-burgundy/35 text-burgundy text-xs font-medium hover:bg-burgundy/10"
+                          >
+                            <X className="w-3.5 h-3.5" /> Reject
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteReview(rev.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-rose-700 hover:bg-rose-50"
+                          aria-label="Delete review"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
               </div>
             )}
           </div>

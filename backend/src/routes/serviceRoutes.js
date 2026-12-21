@@ -7,6 +7,7 @@ import {
   updateServicePricing,
   deleteService,
 } from '../controllers/serviceController.js';
+import { getServiceWithDesigns } from '../controllers/serviceDesignController.js';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { createImageUpload } from '../middleware/upload.js';
 import { handleValidation } from '../middleware/validate.js';
@@ -29,6 +30,7 @@ function optionalAuth(req, _res, next) {
 }
 
 router.get('/', optionalAuth, listServices);
+router.get('/:slugOrId', getServiceWithDesigns);
 
 router.post(
   '/',

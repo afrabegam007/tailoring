@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Lock } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import NinilaLogo from './NinilaLogo';
 
 const NAV_LINKS = [
@@ -8,8 +8,7 @@ const NAV_LINKS = [
   { to: '/about', label: 'About' },
   { to: '/services', label: 'Services' },
   { to: '/gallery', label: 'Gallery' },
-  { to: '/booking', label: 'Booking' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/reviews', label: 'Reviews' },
 ];
 
 export default function Navbar({ scrollProgress = 0 }) {
@@ -81,13 +80,6 @@ export default function Navbar({ scrollProgress = 0 }) {
               {link.label}
             </NavLink>
           ))}
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] px-3 py-1.5 rounded-full border border-burgundy/30 text-burgundy hover:bg-burgundy hover:text-ivory transition-colors"
-          >
-            <Lock className="w-3 h-3" />
-            Admin
-          </Link>
         </nav>
 
         {/* Mobile Menu Toggle */}
@@ -123,13 +115,6 @@ export default function Navbar({ scrollProgress = 0 }) {
               {link.label}
             </NavLink>
           ))}
-          <Link
-            to="/admin"
-            className="flex items-center gap-2 py-2 px-3 rounded-lg text-sm uppercase tracking-[0.14em] text-burgundy border border-burgundy/25"
-          >
-            <Lock className="w-3.5 h-3.5" />
-            Admin Portal
-          </Link>
         </div>
       )}
     </header>
