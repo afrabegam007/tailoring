@@ -35,6 +35,10 @@ export function createApp() {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+  if (!allowedOrigins.includes('https://tailoring-chi.vercel.app')) {
+    allowedOrigins.push('https://tailoring-chi.vercel.app');
+  }
+
   app.use(
     cors({
       origin: (origin, callback) => {
