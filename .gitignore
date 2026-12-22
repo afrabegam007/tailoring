@@ -8,8 +8,12 @@ frontend/dist/
 
 # Environment & Secrets
 .env
+.env.*
 *.env
 !.env.example
+**/.env
+**/.env.*
+!**/.env.example
 frontend/.env
 backend/.env
 
@@ -24,5 +28,3 @@ npm-debug.log*
 Thumbs.db
 
 .vercel
-.env.local
-.env.*.local

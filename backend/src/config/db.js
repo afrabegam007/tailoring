@@ -7,9 +7,9 @@ let pool = new Pool(
   env.databaseUrl
     ? {
         connectionString: env.databaseUrl,
-        ssl: env.nodeEnv === 'production' && process.env.PGSSLMODE === 'require'
-          ? { rejectUnauthorized: false }
-          : false,
+        // Neon and other hosted PostgreSQL URLs always use TLS. Verify the
+        // provider certificate instead of relying on a separate PGSSLMODE flag.
+        ssl: { rejectUnauthorized: true },
       }
     : {
         host: env.pgHost,

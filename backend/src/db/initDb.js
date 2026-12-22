@@ -195,6 +195,33 @@ const SEED_GALLERY = [
   },
 ];
 
+export async function seedServiceDesigns(pool = getPool()) {
+  // Seed each missing service design, including when a prior initialization
+  // stopped partway through. Existing designs and edits are left untouched.
+  const servicesRows = await pool.query('SELECT id, slug FROM services');
+  const slugToId = new Map(servicesRows.rows.map((r) => [r.slug, r.id]));
+
+  for (const [slug, designs] of Object.entries(SEED_SERVICE_DESIGNS)) {
+    const serviceId = slugToId.get(slug);
+    if (!serviceId) continue;
+
+    for (let i = 0; i < designs.length; i += 1) {
+      const d = designs[i];
+      const existingDesign = await pool.query(
+        'SELECT id FROM service_designs WHERE service_id = $1 AND design_name = $2 LIMIT 1',
+        [serviceId, d.design_name]
+      );
+      if (existingDesign.rows.length > 0) continue;
+
+      await pool.query(
+        `INSERT INTO service_designs (service_id, design_name, category, description, image_url, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [serviceId, d.design_name, d.category, d.description, d.image_url, i + 1]
+      );
+    }
+  }
+}
+
 export async function initializeDatabase(pool = getPool()) {
   const schemaPath = path.join(__dirname, 'schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
@@ -255,26 +282,7 @@ export async function initializeDatabase(pool = getPool()) {
     }
   }
 
-  // Seed service_designs if empty
-  const designsCount = await pool.query('SELECT COUNT(*)::int AS count FROM service_designs');
-  if (designsCount.rows[0].count === 0) {
-    const servicesRows = await pool.query('SELECT id, slug FROM services');
-    const slugToId = new Map(servicesRows.rows.map((r) => [r.slug, r.id]));
-
-    for (const [slug, designs] of Object.entries(SEED_SERVICE_DESIGNS)) {
-      const serviceId = slugToId.get(slug);
-      if (!serviceId) continue;
-
-      for (let i = 0; i < designs.length; i += 1) {
-        const d = designs[i];
-        await pool.query(
-          `INSERT INTO service_designs (service_id, design_name, category, description, image_url, sort_order)
-           VALUES ($1, $2, $3, $4, $5, $6)`,
-          [serviceId, d.design_name, d.category, d.description, d.image_url, i + 1]
-        );
-      }
-    }
-  }
+  await seedServiceDesigns(pool);
 }
 
 // Run directly via CLI: node src/db/initDb.js

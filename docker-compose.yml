@@ -4,13 +4,13 @@ services:
     container_name: ninila-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${PGUSER:-ninila_user}
-      POSTGRES_PASSWORD: ${PGPASSWORD:-ninila_secure_password}
+      POSTGRES_USER: ${PGUSER:?Set PGUSER in the root .env file}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in the root .env file}
       POSTGRES_DB: ${PGDATABASE:-ninila_designs}
     volumes:
       - ninila_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-ninila_user} -d ${PGDATABASE:-ninila_designs}"]
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:?Set PGUSER in the root .env file} -d ${PGDATABASE:-ninila_designs}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -29,15 +29,16 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5000
+      DATABASE_URL: ${DATABASE_URL:-}
       PGHOST: postgres
       PGPORT: 5432
-      PGUSER: ${PGUSER:-ninila_user}
-      PGPASSWORD: ${PGPASSWORD:-ninila_secure_password}
+      PGUSER: ${PGUSER:?Set PGUSER in the root .env file}
+      PGPASSWORD: ${PGPASSWORD:?Set PGPASSWORD in the root .env file}
       PGDATABASE: ${PGDATABASE:-ninila_designs}
-      JWT_SECRET: ${JWT_SECRET:-change_this_to_a_secure_64_char_random_secret_in_production}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@niniladesigns.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe123!}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in the root .env file}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the root .env file}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080,http://localhost}
       UPLOAD_DIR: /app/uploads
       MAX_FILE_SIZE_MB: 5

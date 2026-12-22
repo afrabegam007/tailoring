@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { newDb } from 'pg-mem';
 import { setPool } from '../src/config/db.js';
-import { initializeDatabase } from '../src/db/initDb.js';
+import { initializeDatabase, seedServiceDesigns } from '../src/db/initDb.js';
 import { createApp } from '../src/app.js';
 import { env } from '../src/config/env.js';
 
@@ -19,6 +19,11 @@ before(async () => {
   const memPool = new pgAdapter.Pool();
   setPool(memPool);
   await initializeDatabase(memPool);
+
+  const designCountBefore = (await memPool.query('SELECT COUNT(*)::int AS count FROM service_designs')).rows[0].count;
+  await seedServiceDesigns(memPool);
+  assert.equal((await memPool.query('SELECT COUNT(*)::int AS count FROM service_designs')).rows[0].count, designCountBefore);
+
   app = createApp();
 });
 

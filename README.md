@@ -35,16 +35,16 @@ Full-stack production web application for **Ninila Designs**, a bespoke ladies t
 
 ## Quick Start with Docker Compose
 
-1. Create a root `.env` file (optional—defaults are provided for local evaluation; **change secrets for production**):
+1. Copy `.env.example` to a private root `.env` file and replace every placeholder:
 
    ```env
-   PGUSER=ninila_user
-   PGPASSWORD=ninila_secure_password
+   PGUSER=your_local_postgres_user
+   PGPASSWORD=your_local_postgres_password
    PGDATABASE=ninila_designs
-   JWT_SECRET=replace_with_a_64_char_random_secret
-   ADMIN_EMAIL=admin@niniladesigns.com
-   ADMIN_PASSWORD=ChangeMe123!
-   CORS_ORIGIN=http://localhost:8080
+   JWT_SECRET=your_long_random_secret
+   ADMIN_EMAIL=your_admin_email
+   ADMIN_PASSWORD=your_strong_admin_password
+   CORS_ORIGIN=http://localhost:8080,http://localhost
    ```
 
 2. Build and start all services:
@@ -63,14 +63,14 @@ Full-stack production web application for **Ninila Designs**, a bespoke ladies t
 ## Local Development (Without Docker)
 
 ### 1. Database Setup
-Ensure PostgreSQL 16+ is running and create a database `ninila_designs`.
+Use the Neon connection string in `backend/.env` as `DATABASE_URL`, or leave it empty and set the local `PG*` connection variables. For Neon, use the connection string from Neon with `sslmode=require`.
 
 ### 2. Backend
 ```bash
 cd backend
-cp .env.example .env   # Configure DATABASE_URL, JWT_SECRET, ADMIN_PASSWORD
+cp .env.example .env   # Replace placeholders; never commit this file
 npm install
-npm run db:init        # Creates tables, indexes, admin user, 12 services, and gallery
+npm run db:init        # Safely creates missing schema and seed records; does not drop data
 npm run dev            # Starts Express API on http://localhost:5000
 ```
 
@@ -81,6 +81,11 @@ cp .env.example .env
 npm install
 npm run dev            # Starts Vite dev server on http://localhost:5173
 ```
+
+### Render and Vercel Environment
+
+- Render backend: set `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CORS_ORIGIN` in the service environment. Include the deployed Vercel origin in the comma-separated `CORS_ORIGIN` value.
+- Vercel frontend: set `VITE_API_BASE_URL` to the Render backend URL ending in `/api`, then redeploy. Vite embeds this value at build time.
 
 ---
 
@@ -106,7 +111,7 @@ npm run dev            # Starts Vite dev server on http://localhost:5173
 - Place Nginx or Caddy in front of Docker with TLS/HTTPS (`X-Forwarded-Proto: https`).
 - Schedule daily PostgreSQL backups:
   ```bash
-  docker exec ninila-postgres pg_dump -U ninila_user ninila_designs > backup_$(date +%F).sql
+  docker exec ninila-postgres pg_dump -U "$PGUSER" "$PGDATABASE" > backup_$(date +%F).sql
   ```
 
 ---
