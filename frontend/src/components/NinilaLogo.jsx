@@ -7,33 +7,17 @@ export default function NinilaLogo({ size = 'md', light = false, showWordmark = 
 
   return (
     <div className="inline-flex items-center gap-3 select-none">
-      <div
-        className={`${dim} rounded-full bg-wine border border-gold/60 flex items-center justify-center shadow-md shrink-0 relative`}
-      >
-        <svg viewBox="0 0 180 180" fill="none" className="w-full h-full p-0.5">
-          <circle cx="90" cy="90" r="82" stroke="#C69B4B" strokeWidth="2" strokeDasharray="4 4" />
-          <circle cx="90" cy="90" r="72" stroke="#C69B4B" strokeWidth="1.2" />
-          <path
-            d="M52 122V58L90 104L128 58V122"
-            stroke="#DFBE7D"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M90 34C94 42 102 46 110 46C102 46 94 50 90 58C86 50 78 46 70 46C78 46 86 42 90 34Z"
-            fill="#C69B4B"
-          />
-          <path
-            d="M90 124L96 134L90 144L84 134L90 124Z"
-            fill="#9E1F54"
-            stroke="#C69B4B"
-            strokeWidth="1.5"
-          />
-        </svg>
-      </div>
+      <span className={`relative inline-flex ${dim} shrink-0 overflow-hidden rounded-full bg-wine shadow-md`}>
+        <img
+          src="/ninila-brand-logo.png"
+          alt={showWordmark ? '' : 'Ninila Designs official logo'}
+          aria-hidden={showWordmark ? 'true' : undefined}
+          className="absolute max-w-none"
+          style={{ width: '250%', height: '250%', left: '-87.5%', top: '-45%' }}
+        />
+      </span>
       {showWordmark && (
-        <div className="leading-none">
+        <span className="leading-none">
           <span
             className={`block font-serif font-semibold tracking-[0.14em] uppercase ${
               size === 'lg' ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'
@@ -41,12 +25,10 @@ export default function NinilaLogo({ size = 'md', light = false, showWordmark = 
           >
             Ninila Designs
           </span>
-          <span
-            className={`block text-[10px] tracking-[0.26em] uppercase mt-1 font-medium ${subColor}`}
-          >
+          <span className={`mt-1 block text-[10px] font-medium tracking-[0.26em] uppercase ${subColor}`}>
             Ladies Tailoring &amp; Couture
           </span>
-        </div>
+        </span>
       )}
     </div>
   );

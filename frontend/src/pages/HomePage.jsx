@@ -33,35 +33,48 @@ export default function HomePage() {
 
   return (
     <div className="riso-paper min-h-[calc(100vh-4.5rem)]">
-      {/* Top Editorial Intro Strip */}
-      <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.28em] text-magenta font-semibold flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-gold-dark" />
-            Risograph Editorial Lookbook â€¢ Sivakasi
+      {/* Premium editorial hero */}
+      <section className="mx-auto w-full max-w-7xl px-4 pb-5 pt-8 sm:px-6 sm:pb-7 sm:pt-12 lg:px-8">
+        <div className="max-w-5xl">
+          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-magenta">
+            <Sparkles className="h-3.5 w-3.5 text-gold-dark" aria-hidden="true" />
+            Bespoke Ladies Tailoring &middot; Sivakasi
           </p>
-          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-wine mt-1 leading-tight">
-            Heirloom Craft, <span className="italic text-burgundy">Tailored to You</span>
+          <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.04] text-wine sm:text-6xl lg:text-7xl">
+            Every Stitch Tells <span className="italic text-burgundy">Your Story.</span>
           </h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-burgundy text-ivory text-xs uppercase tracking-[0.18em] font-medium hover:bg-wine transition-colors shadow-sm"
-          >
-            <Calendar className="w-3.5 h-3.5 text-gold-light" />
-            Enquire on WhatsApp
-          </a>
-          <Link
-            to="/services"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-burgundy/35 text-burgundy text-xs uppercase tracking-[0.18em] font-medium hover:bg-ivory-warm transition-colors"
-          >
-            Explore 12 Services
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <h2 className="mt-3 font-serif text-xl font-medium text-burgundy sm:text-2xl lg:text-3xl">
+            Crafted with Passion. Tailored with Precision.
+          </h2>
+          <p className="mt-4 max-w-4xl text-sm leading-relaxed text-wine/75 sm:text-base">
+            Discover exquisite blouse designs, intricate Aari embroidery, elegant handwork and bespoke tailoring &mdash; thoughtfully created to make every occasion unforgettable.
+          </p>
+          <div className="mt-4 grid max-w-4xl gap-2 text-xs leading-relaxed text-wine/70 sm:grid-cols-2 sm:gap-x-8 sm:text-sm">
+            <p>
+              From Bridal Blouse Designs and Premium Aari Embroidery to Handcrafted Embroidery, Designer Blouse Stitching and Machine Embroidery.
+            </p>
+            <p>
+              Explore Custom Couture, Saree Tassel &amp; Pre-Pleating and Fabric Painting, finished for Perfect Fit, Personal Style.
+            </p>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-2 rounded-full bg-burgundy px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory shadow-sm transition-colors hover:bg-wine sm:px-6"
+            >
+              Explore Our Services
+              <ArrowRight className="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
+            </Link>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-burgundy/35 bg-ivory/75 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-burgundy transition-colors hover:bg-ivory-warm sm:px-6"
+            >
+              <Calendar className="h-3.5 w-3.5 text-gold-dark" aria-hidden="true" />
+              Enquire on WhatsApp
+            </a>
+          </div>
         </div>
       </section>
 

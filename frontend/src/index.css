@@ -72,160 +72,41 @@
   scrollbar-width: none;
 }
 
-/* Netflix-style 2s cinematic intro animations */
+/* Two-second cinematic reveal for the official Ninila Designs logo */
 @keyframes introAuraBloom {
-  0% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  40% {
-    opacity: 0.9;
-    transform: scale(1.05);
-  }
-  100% {
-    opacity: 0.75;
-    transform: scale(1);
-  }
-}
-
-@keyframes introDrawN {
-  0% {
-    stroke-dashoffset: 420;
-    filter: drop-shadow(0 0 6px rgba(245, 208, 107, 0.5));
-  }
-  75% {
-    stroke-dashoffset: 0;
-    filter: drop-shadow(0 0 18px rgba(255, 240, 180, 0.95));
-  }
-  100% {
-    stroke-dashoffset: 0;
-    filter: drop-shadow(0 0 14px rgba(245, 208, 107, 0.85));
-  }
-}
-
-@keyframes introNeedleMove {
-  0% {
-    opacity: 0;
-    transform: translate(-52px, 52px) rotate(-32deg);
-  }
-  15% {
-    opacity: 1;
-  }
-  45% {
-    transform: translate(-52px, -50px) rotate(-25deg);
-  }
-  75% {
-    transform: translate(52px, 50px) rotate(-20deg);
-  }
-  95% {
-    opacity: 1;
-    transform: translate(52px, -52px) rotate(-28deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(58px, -62px) rotate(-28deg);
-  }
-}
-
-@keyframes introFlashBurst {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1.18);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.55);
-  }
+  0% { opacity: 0; transform: scale(0.72); }
+  48% { opacity: 0.9; transform: scale(1.04); }
+  100% { opacity: 0.72; transform: scale(1); }
 }
 
 @keyframes introStreakSweep {
-  0% {
-    opacity: 0;
-    transform: translateX(-60%) rotate(-18deg) scaleX(0.6);
-  }
-  50% {
-    opacity: 0.85;
-    transform: translateX(0%) rotate(-18deg) scaleX(1.1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(65%) rotate(-18deg) scaleX(0.7);
-  }
+  0% { opacity: 0; transform: translateX(-42%) rotate(-12deg) scaleX(0.7); }
+  48% { opacity: 0.78; transform: translateX(0) rotate(-12deg) scaleX(1.05); }
+  100% { opacity: 0; transform: translateX(42%) rotate(-12deg) scaleX(0.8); }
 }
 
-@keyframes introSparkleGlint {
-  0%, 100% {
-    opacity: 0;
-    transform: scale(0.2) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15) rotate(45deg);
-  }
-}
-
-@keyframes introTextReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-    letter-spacing: 0.42em;
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-    letter-spacing: 0.34em;
-  }
-}
-
-@keyframes introSubReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes introLogoReveal {
+  0% { opacity: 0; transform: scale(0.92); filter: brightness(0.48) drop-shadow(0 0 0 rgba(245,208,107,0)); }
+  44% { opacity: 0.88; transform: scale(1.025); filter: brightness(1.22) drop-shadow(0 0 28px rgba(245,208,107,0.72)); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1) drop-shadow(0 0 18px rgba(198,155,75,0.42)); }
 }
 
 .animate-intro-aura {
-  animation: introAuraBloom 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
-}
-
-.animate-intro-draw-n {
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
-  animation: introDrawN 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
-}
-
-.animate-intro-needle {
-  animation: introNeedleMove 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
-}
-
-.animate-intro-flash {
-  animation: introFlashBurst 0.48s ease-out 0.88s both;
+  animation: introAuraBloom 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-intro-streak {
-  animation: introStreakSweep 0.52s ease-out 0.9s both;
+  animation: introStreakSweep 0.72s ease-out 0.32s both;
 }
 
-.animate-intro-sparkle-1 {
-  animation: introSparkleGlint 0.55s ease-in-out 0.92s both;
+.animate-intro-logo {
+  animation: introLogoReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
-.animate-intro-sparkle-2 {
-  animation: introSparkleGlint 0.55s ease-in-out 1.05s both;
-}
-
-.animate-intro-title {
-  animation: introTextReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1.02s both;
-}
-
-.animate-intro-subtitle {
-  animation: introSubReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) 1.22s both;
+@media (prefers-reduced-motion: reduce) {
+  .animate-intro-aura,
+  .animate-intro-streak,
+  .animate-intro-logo {
+    animation-duration: 0.01ms;
+  }
 }
