@@ -98,14 +98,13 @@ export default function HomePage() {
 
           {!loading && !error && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-7">
-              {services.map((service, index) => (
+              {services.map((service) => (
                 <article
                   key={service.id}
                   className="riso-card sheen-overlay rounded-2xl p-4 border border-gold/30 flex flex-col h-full transition-transform duration-500 hover:-translate-y-1.5"
                 >
                   <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.22em] text-burgundy/75 mb-3">
-                    <span>Service {String(index + 1).padStart(2, '0')}</span>
-                    <span>Ninila Atelier</span>
+                    <span>NINILA DESIGNS</span>
                   </div>
 
                   <Link to={`/services/${service.slug}`} className="block group focus:outline-none flex-1">
