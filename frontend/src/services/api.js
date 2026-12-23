@@ -1,4 +1,7 @@
-const configuredApiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const configuredApiBase = (import.meta.env.PROD
+  ? ''
+  : import.meta.env.VITE_API_BASE_URL || ''
+).replace(/\/+$/, '');
 const API_BASE = configuredApiBase.endsWith('/api')
   ? configuredApiBase
   : `${configuredApiBase}/api`;
