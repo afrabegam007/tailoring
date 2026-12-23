@@ -1,11 +1,42 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Sparkles, Clock, AlertCircle, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Sparkles, Clock, AlertCircle, MessageCircle, Image as ImageIcon } from 'lucide-react';
 import { api } from '../services/api';
 
 function buildDesignWhatsAppUrl(serviceTitle, designName) {
   const text = `Hello Ninila Designs! I am interested in your ${designName} (${serviceTitle}) design. Could you please share the details and pricing?`;
   return `https://wa.me/919360808206?text=${encodeURIComponent(text)}`;
+}
+
+function ServiceImage({ src, alt, className = '' }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <div className={`flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-ivory-warm via-ivory to-ivory-paper text-center ${className}`}>
+        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-ivory/80 text-gold-dark">
+          <ImageIcon className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <span className="px-4 text-xs uppercase tracking-[0.16em] text-wine/65">
+          Design image coming soon
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={`h-full w-full object-cover ${className}`}
+    />
+  );
 }
 
 export default function ServiceDetailPage() {
@@ -131,11 +162,7 @@ export default function ServiceDetailPage() {
 
               <div className="lg:col-span-6">
                 <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-gold/25 bg-ivory-paper">
-                  <img
-                    src={service.image_url || '/images/tailoring-craft.jpg'}
-                    alt={service.title}
-                    className="w-full h-full object-cover"
-                  />
+                  <ServiceImage src={service.image_url} alt={service.title} />
                 </div>
               </div>
             </section>
@@ -145,11 +172,10 @@ export default function ServiceDetailPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="font-serif text-3xl font-semibold text-wine">
-                    Curated Design Collection
+                    Explore Our Designs
                   </h2>
                   <p className="text-xs text-wine/70 mt-0.5">
-                    Select a category below to explore individual patterns and enquire directly on
-                    WhatsApp.
+                    Discover the patterns and craft details available for this service.
                   </p>
                 </div>
                 <span className="text-xs font-mono text-burgundy">
@@ -194,11 +220,10 @@ export default function ServiceDetailPage() {
                     >
                       <div>
                         <div className="aspect-[4/3] rounded-xl overflow-hidden bg-ivory-paper border border-gold/20">
-                          <img
+                          <ServiceImage
                             src={design.image_url}
                             alt={design.design_name}
-                            loading="lazy"
-                            className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                            className="transition-transform duration-700 hover:scale-105"
                           />
                         </div>
                         <div className="pt-4">
