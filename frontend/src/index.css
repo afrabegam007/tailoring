@@ -72,41 +72,175 @@
   scrollbar-width: none;
 }
 
-/* Two-second cinematic reveal for the official Ninila Designs logo */
-@keyframes introAuraBloom {
-  0% { opacity: 0; transform: scale(0.72); }
-  48% { opacity: 0.9; transform: scale(1.04); }
-  100% { opacity: 0.72; transform: scale(1); }
+/* Full-viewport needle-and-thread N brand reveal */
+.intro-screen {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 48%, #270711 0%, #18040a 48%, #0d0205 100%);
 }
 
-@keyframes introStreakSweep {
-  0% { opacity: 0; transform: translateX(-42%) rotate(-12deg) scaleX(0.7); }
-  48% { opacity: 0.78; transform: translateX(0) rotate(-12deg) scaleX(1.05); }
-  100% { opacity: 0; transform: translateX(42%) rotate(-12deg) scaleX(0.8); }
+.intro-aura {
+  position: absolute;
+  z-index: 0;
+  width: min(78vw, 760px);
+  height: min(78vw, 760px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(147, 20, 43, 0.26) 0%, rgba(115, 10, 30, 0.12) 38%, transparent 72%);
+  animation: introAuraPulse 2.15s ease-out both;
 }
 
-@keyframes introLogoReveal {
-  0% { opacity: 0; transform: scale(0.92); filter: brightness(0.48) drop-shadow(0 0 0 rgba(245,208,107,0)); }
-  44% { opacity: 0.88; transform: scale(1.025); filter: brightness(1.22) drop-shadow(0 0 28px rgba(245,208,107,0.72)); }
-  100% { opacity: 1; transform: scale(1); filter: brightness(1) drop-shadow(0 0 18px rgba(198,155,75,0.42)); }
+.intro-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 1.8vh, 1.4rem);
 }
 
-.animate-intro-aura {
-  animation: introAuraBloom 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+.intro-symbol-stage {
+  position: relative;
+  z-index: 1;
+  width: min(48vh, 86vw, 520px);
+  height: min(70vh, 680px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: introNReveal 1.35s cubic-bezier(0.2, 0.72, 0.2, 1) both;
 }
 
-.animate-intro-streak {
-  animation: introStreakSweep 0.72s ease-out 0.32s both;
+.intro-symbol {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgba(197, 146, 44, 0.2));
 }
 
-.animate-intro-logo {
-  animation: introLogoReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+.intro-needle-glow {
+  opacity: 0;
+  clip-path: inset(100% 0 0 0);
+  animation: introNeedleDraw 0.72s cubic-bezier(0.2, 0.7, 0.25, 1) 0.14s forwards;
+}
+
+.intro-thread-base,
+.intro-thread-trace {
+  stroke-dasharray: 940;
+  stroke-dashoffset: 940;
+  animation: introThreadDraw 1.02s cubic-bezier(0.22, 0.7, 0.22, 1) 0.24s forwards;
+}
+
+.intro-thread-trace {
+  animation-delay: 0.36s;
+  opacity: 0.82;
+}
+
+.intro-needle-eye {
+  fill: #140309;
+  stroke: #FFE7A4;
+  stroke-width: 1.7;
+  opacity: 0;
+  animation: introEyeReveal 0.32s ease-out 0.55s forwards;
+}
+
+.intro-metal-sweep {
+  opacity: 0;
+  transform-box: fill-box;
+  animation: introMetalSweep 0.9s cubic-bezier(0.18, 0.68, 0.28, 1) 0.56s both;
+}
+
+.intro-red-streak {
+  position: absolute;
+  z-index: 0;
+  height: 1px;
+  width: min(76vw, 900px);
+  background: linear-gradient(90deg, transparent, rgba(145, 17, 39, 0.72), rgba(225, 67, 68, 0.24), transparent);
+  box-shadow: 0 0 16px rgba(133, 14, 34, 0.46);
+  opacity: 0;
+}
+
+.intro-red-streak-one {
+  top: 34%;
+  left: -18%;
+  transform: rotate(-14deg);
+  animation: introRedStreak 0.95s ease-out 0.22s both;
+}
+
+.intro-red-streak-two {
+  right: -22%;
+  bottom: 28%;
+  transform: rotate(11deg);
+  animation: introRedStreak 1.05s ease-out 0.48s both reverse;
+}
+
+.intro-brand {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0 1rem;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.intro-brand-visible {
+  animation: introBrandReveal 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes introNReveal {
+  0% { opacity: 0; transform: scale(0.78) rotate(-3deg); filter: brightness(0.35); }
+  56% { opacity: 1; transform: scale(1.035) rotate(0.4deg); filter: brightness(1.28); }
+  100% { opacity: 1; transform: scale(1) rotate(0); filter: brightness(1); }
+}
+
+@keyframes introNeedleDraw {
+  0% { opacity: 0; clip-path: inset(100% 0 0 0); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+@keyframes introThreadDraw {
+  0% { stroke-dashoffset: 940; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes introEyeReveal {
+  from { opacity: 0; transform: scale(0.4) rotate(17deg); }
+  to { opacity: 1; transform: scale(1) rotate(17deg); }
+}
+
+@keyframes introMetalSweep {
+  0% { opacity: 0; transform: translateX(-60px); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(470px); }
+}
+
+@keyframes introAuraPulse {
+  0% { opacity: 0; transform: scale(0.68); }
+  52% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 0.7; transform: scale(1); }
+}
+
+@keyframes introRedStreak {
+  0% { opacity: 0; translate: -14vw 0; }
+  48% { opacity: 0.82; }
+  100% { opacity: 0; translate: 25vw 0; }
+}
+
+@keyframes introBrandReveal {
+  0% { opacity: 0; transform: translateY(12px); filter: blur(5px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-intro-aura,
-  .animate-intro-streak,
-  .animate-intro-logo {
+  .intro-aura,
+  .intro-symbol-stage,
+  .intro-needle-glow,
+  .intro-thread-base,
+  .intro-thread-trace,
+  .intro-needle-eye,
+  .intro-metal-sweep,
+  .intro-red-streak,
+  .intro-brand-visible {
     animation-duration: 0.01ms;
+    animation-delay: 0ms;
   }
 }
