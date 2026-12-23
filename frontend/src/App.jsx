@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import IntroOverlay from './components/IntroOverlay';
 import Navbar from './components/Navbar';
@@ -14,7 +14,6 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import WhatsAppButton from './components/WhatsAppButton';
 
 function AppShell() {
-  const [scrollProgress, setScrollProgress] = useState(0);
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
 
@@ -22,24 +21,13 @@ function AppShell() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll > 0) {
-        setScrollProgress(Math.min(1, Math.max(0, window.scrollY / maxScroll)));
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-wine">
       <IntroOverlay />
-      <Navbar scrollProgress={scrollProgress} />
+      <Navbar />
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<HomePage onScrollProgress={setScrollProgress} />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/services/:slug" element={<ServiceDetailPage />} />

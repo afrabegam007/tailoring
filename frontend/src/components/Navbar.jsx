@@ -11,29 +11,13 @@ const NAV_LINKS = [
   { to: '/reviews', label: 'Reviews' },
 ];
 
-export default function Navbar({ scrollProgress = 0 }) {
+export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [now, setNow] = useState(() => new Date());
   const location = useLocation();
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
-
-  const timeString = now.toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true,
-  });
-
-  // Scroll-reactive dial rotation (0 to 360 deg based on scrollProgress)
-  const dialAngle = Math.round(scrollProgress * 360);
 
   return (
     <header className="sticky top-0 z-40 border-b border-gold/25 bg-ivory/90 backdrop-blur-md">
@@ -41,26 +25,6 @@ export default function Navbar({ scrollProgress = 0 }) {
         <Link to="/" className="shrink-0 focus:outline-none">
           <NinilaLogo size="sm" />
         </Link>
-
-        {/* Live Scroll-Reactive Editorial Clock */}
-        <div
-          className="hidden lg:flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-gold/35 bg-ivory-warm/80"
-          title="Atelier Live Time — Dial responds to gallery scroll position"
-        >
-          <span
-            className="w-5 h-5 rounded-full border border-burgundy/40 flex items-center justify-center relative shrink-0"
-            aria-hidden="true"
-          >
-            <span
-              className="w-0.5 h-2 bg-magenta rounded-full origin-bottom transition-transform duration-150"
-              style={{ transform: `translateY(-2px) rotate(${dialAngle}deg)` }}
-            />
-            <span className="w-1 h-1 rounded-full bg-gold absolute" />
-          </span>
-          <span className="font-mono text-[11px] tracking-wider text-wine uppercase">
-            {timeString} IST
-          </span>
-        </div>
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-6" aria-label="Primary Navigation">
@@ -97,10 +61,6 @@ export default function Navbar({ scrollProgress = 0 }) {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="md:hidden border-t border-gold/25 bg-ivory px-4 py-4 space-y-2">
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-gold/20">
-            <span className="font-mono text-[11px] text-burgundy">{timeString} IST</span>
-            <span className="text-[11px] uppercase tracking-widest text-wine/60">Sivakasi Atelier</span>
-          </div>
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
