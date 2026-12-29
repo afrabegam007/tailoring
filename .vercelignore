@@ -1,0 +1,6 @@
+ninila_backup.backup
+*.backup
+.env
+.env.*
+**/.env
+**/.env.*
