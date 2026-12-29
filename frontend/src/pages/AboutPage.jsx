@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Scissors, Sparkles, HeartHandshake, MapPin, ArrowRight } from 'lucide-react';
 import { WHATSAPP_URL } from '../components/WhatsAppButton';
+import useSiteContent from '../hooks/useSiteContent';
 
 export default function AboutPage() {
+  const content = useSiteContent('about');
   return (
     <div className="riso-paper py-14 sm:py-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
@@ -11,12 +13,15 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           <div>
             <p className="text-xs uppercase tracking-[0.26em] text-magenta font-semibold">
-              Our Heritage &amp; Craft
+              {content.eyebrow || 'Our Heritage & Craft'}
             </p>
-            <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-wine mt-2 leading-tight">
+            <h1 className={content.heading ? 'hidden' : 'font-serif text-4xl sm:text-5xl font-semibold text-wine mt-2 leading-tight'}>
               Ninila Designs — Where Every Stitch Honours{' '}
               <span className="italic text-burgundy">Tradition &amp; Fit</span>
             </h1>
+            {content.heading && <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-wine mt-2 leading-tight">{content.heading}</h1>}
+            {content.introduction && <p className="mt-5 text-wine/80 leading-relaxed">{content.introduction}</p>}
+            <div className={content.introduction ? 'hidden' : ''}>
             <p className="mt-5 text-wine/80 leading-relaxed">
               Nestled in Ponnusamy Nadar Compound opposite City Union Bank in Sivakasi, Ninila
               Designs is a dedicated ladies tailoring and bespoke embroidery boutique. We blend
@@ -28,9 +33,12 @@ export default function AboutPage() {
               ensembles, heirloom saree conversions, or crisp saree pre-pleating, every piece is
               individually measured, hand-finished, and inspected in our studio.
             </p>
+            </div>
+            {content.story && <div className="mt-5"><h2 className="font-serif text-2xl font-semibold text-wine">{content.story_heading || 'Our Story'}</h2><p className="mt-2 text-wine/80 leading-relaxed">{content.story}</p></div>}
+            {content.owner_name && <p className="mt-4 text-sm font-medium text-burgundy">{content.owner_name}{content.owner_details ? ` · ${content.owner_details}` : ''}</p>}
             <div className="mt-7 flex flex-wrap gap-3">
               <a
-                href={WHATSAPP_URL}
+                href={content.whatsapp_number ? `https://wa.me/${content.whatsapp_number.replace(/\D/g, '')}` : WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-burgundy text-ivory text-xs uppercase tracking-[0.18em] font-medium hover:bg-wine transition-colors"
@@ -48,7 +56,7 @@ export default function AboutPage() {
 
           <div className="riso-card rounded-2xl p-4 border border-gold/30 rotate-1">
             <img
-              src="/images/tailoring-craft.jpg"
+              src={content.image_url || '/images/tailoring-craft.jpg'}
               alt="Ninila Designs Sivakasi tailoring workbench"
               className="w-full aspect-[4/3] object-cover rounded-xl"
             />

@@ -54,8 +54,10 @@ adminReviewRouter.patch(
   '/:id/status',
   [
     body('status')
+      .optional()
       .isIn(['pending', 'approved', 'rejected'])
       .withMessage('Status must be pending, approved, or rejected'),
+    body('is_featured').optional().isBoolean().withMessage('Featured must be true or false'),
   ],
   handleValidation,
   updateReviewStatus

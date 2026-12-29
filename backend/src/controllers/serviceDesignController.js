@@ -3,7 +3,7 @@ import { AppError } from '../middleware/errorHandler.js';
 import {
   uploadBufferToCloudinary,
   deleteFromCloudinary,
-} from '../config/cloudinary.js';
+} from '../services/cloudinaryService.js';
 
 function optimizeCloudinaryUrl(url) {
   if (!url || !url.includes('res.cloudinary.com') || url.includes('/f_auto,q_auto/')) {
@@ -44,13 +44,11 @@ export async function getServiceWithDesigns(req, res, next) {
       image_url: optimizeCloudinaryUrl(d.image_url),
     }));
 
-    // Preserve category order as introduced in sort_order
-    const categories = [];
-    for (const d of designs) {
-      if (!categories.includes(d.category)) {
-        categories.push(d.category);
-      }
-    }
+    const categoryRes = await query(
+      'SELECT name FROM service_design_categories WHERE service_id = $1 ORDER BY sort_order ASC, id ASC',
+      [service.id]
+    );
+    const categories = categoryRes.rows.map((row) => row.name);
 
     return res.json({
       service: {
@@ -141,6 +139,12 @@ export async function createServiceDesign(req, res, next) {
       ]
     );
 
+    await query(
+      `INSERT INTO service_design_categories (service_id, name, sort_order)
+       VALUES ($1, $2, $3) ON CONFLICT (service_id, name) DO NOTHING`,
+      [parseInt(service_id, 10), category.trim(), parseInt(sort_order ?? 0, 10)]
+    );
+
     return res.status(201).json({ design: result.rows[0] });
   } catch (err) {
     return next(err);
@@ -205,6 +209,12 @@ export async function updateServiceDesign(req, res, next) {
         parseInt(sort_order ?? 0, 10),
         id,
       ]
+    );
+
+    await query(
+      `INSERT INTO service_design_categories (service_id, name, sort_order)
+       VALUES ($1, $2, $3) ON CONFLICT (service_id, name) DO NOTHING`,
+      [parseInt(service_id, 10), category.trim(), parseInt(sort_order ?? 0, 10)]
     );
 
     return res.json({ design: result.rows[0] });

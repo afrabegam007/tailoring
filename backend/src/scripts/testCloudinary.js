@@ -2,7 +2,7 @@ import {
   verifyCloudinaryConnection,
   uploadBufferToCloudinary,
   deleteFromCloudinary,
-} from '../config/cloudinary.js';
+} from '../services/cloudinaryService.js';
 
 // 1x1 transparent PNG buffer for live upload verification
 const TINY_PNG_BASE64 =

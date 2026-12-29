@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import NinilaLogo from './NinilaLogo';
+import useSiteContent from '../hooks/useSiteContent';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
@@ -14,6 +15,7 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const branding = useSiteContent('branding');
 
   useEffect(() => {
     setMobileOpen(false);
@@ -22,8 +24,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-gold/25 bg-ivory/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-2.5 flex items-center justify-between gap-4">
-        <Link to="/" className="shrink-0 focus:outline-none">
-          <NinilaLogo size="sm" />
+        <Link to="/" className="flex shrink-0 items-center self-center focus:outline-none">
+          <NinilaLogo size="sm" navbarEmblem brandName={branding.brand_name || undefined} tagline={branding.tagline || undefined} logoUrl={branding.logo_url || undefined} />
         </Link>
 
         {/* Desktop Nav */}

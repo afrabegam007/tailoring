@@ -1,4 +1,15 @@
 {
+  "name": "ninila-designs",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:admin": "npm --prefix admin run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:admin": "npm --prefix admin run build",
+    "build": "npm run build:frontend && npm run build:admin",
+    "build:vercel": "npm run build:frontend && node scripts/build-admin-vercel.mjs && node scripts/assemble-vercel.mjs"
+  },
   "dependencies": {
     "dotenv": "^18.0.10",
     "pg": "^8.23.1"

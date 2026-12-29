@@ -16,6 +16,14 @@ export const authLimiter = rateLimit({
   message: { error: 'Too many login attempts, please try again in 15 minutes.' },
 });
 
+export const passwordResetLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many password reset requests. Try again later.' },
+});
+
 export const submissionLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,

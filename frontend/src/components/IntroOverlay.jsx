@@ -2,14 +2,17 @@ import React, { useEffect, useState } from 'react';
 
 const NEEDLE_BODY = 'M 49 307 L 78 43 L 77 30 C 76 22 79 17 83 15 C 88 17 91 23 90 31 L 88 43 L 49 307 Z';
 const THREAD = 'M 45 57 C 75 27 119 54 149 108 C 176 158 188 211 173 242 C 166 255 155 249 158 236 C 162 220 171 201 177 182 L 198 34';
+const BRAND_REVEAL_AT_MS = 3000;
+const EXIT_AT_MS = 5000;
+const INTRO_END_AT_MS = 5350;
 
 export default function IntroOverlay() {
   const [phase, setPhase] = useState('needle');
 
   useEffect(() => {
-    const brandTimer = setTimeout(() => setPhase('brand'), 1280);
-    const fadeTimer = setTimeout(() => setPhase('fading'), 1650);
-    const finishTimer = setTimeout(() => setPhase('done'), 2000);
+    const brandTimer = setTimeout(() => setPhase('brand'), BRAND_REVEAL_AT_MS);
+    const fadeTimer = setTimeout(() => setPhase('fading'), EXIT_AT_MS);
+    const finishTimer = setTimeout(() => setPhase('done'), INTRO_END_AT_MS);
     return () => {
       clearTimeout(brandTimer);
       clearTimeout(fadeTimer);
@@ -83,3 +86,5 @@ export default function IntroOverlay() {
     </div>
   );
 }
+
+

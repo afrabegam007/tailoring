@@ -228,10 +228,12 @@ export async function initializeDatabase(pool = getPool()) {
   await pool.query(schemaSql);
 
   // Seed admin user if none exists
-  const existingAdmin = await pool.query('SELECT id FROM users WHERE email = $1', [env.adminEmail]);
+  const existingAdmin = env.adminEmail
+    ? await pool.query('SELECT id FROM users WHERE email = $1', [env.adminEmail.trim().toLowerCase()])
+    : { rows: [] };
   let adminId = existingAdmin.rows[0]?.id || null;
 
-  if (!adminId) {
+  if (!adminId && env.adminEmail && env.adminPassword) {
     const passwordHash = await bcrypt.hash(env.adminPassword, 12);
     const adminRes = await pool.query(
       `INSERT INTO users (name, email, password_hash, role)
@@ -283,6 +285,18 @@ export async function initializeDatabase(pool = getPool()) {
   }
 
   await seedServiceDesigns(pool);
+  await pool.query(
+    `INSERT INTO service_design_categories (service_id, name, sort_order)
+     SELECT service_id, category, MIN(sort_order)
+     FROM service_designs
+     GROUP BY service_id, category
+     ON CONFLICT (service_id, name) DO NOTHING`
+  );
+  await pool.query(
+    `INSERT INTO admin_setup_state (id, user_id)
+     SELECT 1, id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1
+     ON CONFLICT (id) DO NOTHING`
+  );
 }
 
 // Run directly via CLI: node src/db/initDb.js

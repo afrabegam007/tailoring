@@ -38,6 +38,40 @@
     0 1px 0 rgba(255, 255, 255, 0.8) inset;
 }
 
+/* Premium, compact seal used only by the navbar logo. */
+.navbar-logo-emblem {
+  isolation: isolate;
+  background: radial-gradient(circle at 32% 25%, #65172d 0%, #4b0d20 56%, #330815 100%);
+  box-shadow: 0 2px 8px rgba(45, 9, 20, 0.2), inset 0 0 0 1px rgba(255, 235, 184, 0.08);
+}
+
+.navbar-logo-emblem::before,
+.navbar-logo-emblem::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.navbar-logo-emblem::before {
+  inset: 0;
+  border: 1px solid transparent;
+  background: linear-gradient(#4b0d20, #4b0d20) padding-box,
+    linear-gradient(140deg, #f0d78e, #a77c36 48%, #e6c875) border-box;
+}
+
+.navbar-logo-emblem::after {
+  inset: 4px;
+  border: 1px solid rgba(226, 195, 119, 0.66);
+  box-shadow: inset 0 0 0 1px rgba(255, 239, 190, 0.08);
+}
+
+.navbar-logo-emblem-art {
+  z-index: 1;
+  filter: brightness(1.38) contrast(1.2) saturate(1.08);
+}
+
 /* Soft editorial sheen on hover */
 .sheen-overlay {
   position: relative;
@@ -75,7 +109,15 @@
 /* Full-viewport needle-and-thread N brand reveal */
 .intro-screen {
   isolation: isolate;
+  background: #0d0205;
+}
+
+.intro-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: radial-gradient(ellipse at 50% 48%, #270711 0%, #18040a 48%, #0d0205 100%);
+  animation: introBackgroundFade 1s ease-out both;
 }
 
 .intro-aura {
@@ -107,7 +149,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: introNReveal 1.35s cubic-bezier(0.2, 0.72, 0.2, 1) both;
+  animation: introNReveal 2s cubic-bezier(0.2, 0.72, 0.2, 1) 1s both;
 }
 
 .intro-symbol {
@@ -120,12 +162,12 @@
 .intro-needle-body {
   opacity: 0;
   clip-path: inset(100% 0 0 0);
-  animation: introNeedleDraw 0.58s cubic-bezier(0.2, 0.7, 0.25, 1) 0.02s forwards;
+  animation: introNeedleDraw 1.05s cubic-bezier(0.2, 0.7, 0.25, 1) 1.05s forwards;
 }
 
 .intro-needle-sweep {
   opacity: 0;
-  animation: introNeedleLightSweep 0.62s cubic-bezier(0.18, 0.68, 0.28, 1) 0.06s both;
+  animation: introNeedleLightSweep 1.05s cubic-bezier(0.18, 0.68, 0.28, 1) 1.1s both;
 }
 
 .intro-needle-eye {
@@ -133,25 +175,25 @@
   stroke: #FFE9A8;
   stroke-width: 1.2;
   opacity: 0;
-  animation: introEyeReveal 0.24s ease-out 0.5s forwards;
+  animation: introEyeReveal 0.3s ease-out 1.8s forwards;
 }
 
 .intro-thread-base,
 .intro-thread-trace {
   stroke-dasharray: 940;
   stroke-dashoffset: 940;
-  animation: introThreadDraw 0.56s cubic-bezier(0.22, 0.7, 0.22, 1) 0.62s forwards;
+  animation: introThreadDraw 0.85s cubic-bezier(0.22, 0.7, 0.22, 1) 2s forwards;
 }
 
 .intro-thread-trace {
-  animation-delay: 0.7s;
+  animation-delay: 2.08s;
   opacity: 0.76;
 }
 
 .intro-metal-sweep {
   opacity: 0;
   transform-box: fill-box;
-  animation: introMetalSweep 0.58s cubic-bezier(0.18, 0.68, 0.28, 1) 0.9s both;
+  animation: introMetalSweep 0.7s cubic-bezier(0.18, 0.68, 0.28, 1) 2.2s both;
 }
 
 .intro-red-streak {
@@ -168,14 +210,14 @@
   top: 34%;
   left: -18%;
   transform: rotate(-14deg);
-  animation: introRedStreak 0.95s ease-out 0.22s both;
+  animation: introRedStreak 1.3s ease-out 1s both;
 }
 
 .intro-red-streak-two {
   right: -22%;
   bottom: 28%;
   transform: rotate(11deg);
-  animation: introRedStreak 1.05s ease-out 0.48s both reverse;
+  animation: introRedStreak 1.3s ease-out 1.6s both reverse;
 }
 
 .intro-brand {
@@ -188,7 +230,12 @@
 }
 
 .intro-brand-visible {
-  animation: introBrandReveal 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: introBrandReveal 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes introBackgroundFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes introNReveal {
@@ -241,18 +288,3 @@
   100% { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .intro-aura,
-  .intro-symbol-stage,
-  .intro-needle-body,
-  .intro-needle-sweep,
-  .intro-thread-base,
-  .intro-thread-trace,
-  .intro-needle-eye,
-  .intro-metal-sweep,
-  .intro-red-streak,
-  .intro-brand-visible {
-    animation-duration: 0.01ms;
-    animation-delay: 0ms;
-  }
-}

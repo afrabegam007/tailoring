@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Lock, AlertCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { api, setAuthToken } from '../services/api';
 import NinilaLogo from '../components/NinilaLogo';
 
@@ -10,6 +10,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -18,7 +19,7 @@ export default function AdminLoginPage() {
     try {
       const data = await api.login({ email, password });
       setAuthToken(data.token);
-      navigate('/admin');
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Invalid credentials');
     } finally {
@@ -27,7 +28,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="riso-paper min-h-[calc(100vh-4.5rem)] flex items-center justify-center p-4">
+    <div className="riso-paper min-h-screen flex items-center justify-center p-4">
       <div className="riso-card w-full max-w-md rounded-3xl p-8 border border-gold/40 space-y-6">
         <div className="text-center flex flex-col items-center">
           <NinilaLogo size="md" showWordmark={false} />
@@ -64,13 +65,21 @@ export default function AdminLoginPage() {
               Password
             </label>
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-gold/35 text-sm focus:outline-none focus:border-burgundy"
+              className="w-full px-4 py-2.5 pr-12 rounded-xl bg-ivory border border-gold/35 text-sm focus:outline-none focus:border-burgundy"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              className="-mt-9 mr-3 relative float-right text-wine/65"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </div>
 
           <button
@@ -82,6 +91,11 @@ export default function AdminLoginPage() {
             {loading ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
+        <p className="text-center text-sm text-wine/70">
+          <Link to="/forgot-password" className="font-medium text-burgundy hover:underline">
+            Forgot your password?
+          </Link>
+        </p>
       </div>
     </div>
   );

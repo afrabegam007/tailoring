@@ -8,6 +8,7 @@ export default function HomePage() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [content, setContent] = useState({});
 
   useEffect(() => {
     let mounted = true;
@@ -31,56 +32,66 @@ export default function HomePage() {
     };
   }, []);
 
+  useEffect(() => {
+    let mounted = true;
+    api.getSiteContent('homepage').then((result) => {
+      if (mounted) setContent(result.content || {});
+    }).catch(() => {});
+    return () => { mounted = false; };
+  }, []);
+
   return (
     <div className="riso-paper min-h-[calc(100vh-4.5rem)]">
       {/* Premium editorial hero */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-5 pt-8 sm:px-6 sm:pb-7 sm:pt-12 lg:px-8">
+      {content.hero_visible !== false && <section className="mx-auto w-full max-w-7xl px-4 pb-5 pt-8 sm:px-6 sm:pb-7 sm:pt-12 lg:px-8">
         <div className="max-w-5xl">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-magenta">
             <Sparkles className="h-3.5 w-3.5 text-gold-dark" aria-hidden="true" />
-            Bespoke Ladies Tailoring &middot; Sivakasi
+            {content.hero_eyebrow || 'Bespoke Ladies Tailoring · Sivakasi'}
           </p>
           <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.04] text-wine sm:text-6xl lg:text-7xl">
-            Every Stitch Tells <span className="italic text-burgundy">Your Story.</span>
+            {content.heading || 'Every Stitch Tells'}{' '}
+            <span className="italic text-burgundy">{content.heading_accent || 'Your Story.'}</span>
           </h1>
           <h2 className="mt-3 font-serif text-xl font-medium text-burgundy sm:text-2xl lg:text-3xl">
-            Crafted with Passion. Tailored with Precision.
+            {content.subheading || 'Crafted with Passion. Tailored with Precision.'}
           </h2>
           <p className="mt-4 max-w-4xl text-sm leading-relaxed text-wine/75 sm:text-base">
-            Discover exquisite blouse designs, intricate Aari embroidery, elegant handwork and bespoke tailoring &mdash; thoughtfully created to make every occasion unforgettable.
+            {content.description || 'Discover exquisite blouse designs, intricate Aari embroidery, elegant handwork and bespoke tailoring — thoughtfully created to make every occasion unforgettable.'}
           </p>
           <div className="mt-4 grid max-w-4xl gap-2 text-xs leading-relaxed text-wine/70 sm:grid-cols-2 sm:gap-x-8 sm:text-sm">
             <p>
-              From Bridal Blouse Designs and Premium Aari Embroidery to Handcrafted Embroidery, Designer Blouse Stitching and Machine Embroidery.
+              {content.keyword_line_one || 'From Bridal Blouse Designs and Premium Aari Embroidery to Handcrafted Embroidery, Designer Blouse Stitching and Machine Embroidery.'}
             </p>
             <p>
-              Explore Custom Couture, Saree Tassel &amp; Pre-Pleating and Fabric Painting, finished for Perfect Fit, Personal Style.
+              {content.keyword_line_two || 'Explore Custom Couture, Saree Tassel & Pre-Pleating and Fabric Painting, finished for Perfect Fit, Personal Style.'}
             </p>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
-              to="/services"
+              to={content.primary_link || '/services'}
               className="inline-flex items-center gap-2 rounded-full bg-burgundy px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory shadow-sm transition-colors hover:bg-wine sm:px-6"
             >
-              Explore Our Services
+              {content.primary_label || 'Explore Our Services'}
               <ArrowRight className="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
             </Link>
             <a
-              href={WHATSAPP_URL}
+              href={content.secondary_link || content.whatsapp_url || WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-burgundy/35 bg-ivory/75 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-burgundy transition-colors hover:bg-ivory-warm sm:px-6"
             >
               <Calendar className="h-3.5 w-3.5 text-gold-dark" aria-hidden="true" />
-              Enquire on WhatsApp
+              {content.secondary_label || 'Enquire on WhatsApp'}
             </a>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Vertically scrolling Services Grid */}
-      <section aria-label="Tailoring and embroidery services" className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
+      {content.services_visible !== false && <section aria-label="Tailoring and embroidery services" className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
+          <h2 className="mb-5 font-serif text-3xl font-semibold text-wine">{content.services_heading || 'Tailoring & Embroidery Services'}</h2>
           {loading && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-7">
               {Array.from({ length: 12 }).map((_, index) => (
@@ -98,7 +109,7 @@ export default function HomePage() {
 
           {!loading && !error && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-7">
-              {services.map((service) => (
+              {services.filter((service) => !Array.isArray(content.featured_service_slugs) || content.featured_service_slugs.length === 0 || content.featured_service_slugs.includes(service.slug)).map((service) => (
                 <article
                   key={service.id}
                   className="riso-card sheen-overlay rounded-2xl p-4 border border-gold/30 flex flex-col h-full transition-transform duration-500 hover:-translate-y-1.5"
@@ -158,7 +169,16 @@ export default function HomePage() {
             </div>
           )}
         </div>
-      </section>
+      </section>}
+      {(Array.isArray(content.custom_sections) ? content.custom_sections : []).filter((section) => section.visible !== false).map((section, index) => (
+        <section key={`${section.title || 'custom'}-${index}`} className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="riso-card rounded-2xl border border-gold/30 p-6 sm:p-9">
+            {section.eyebrow && <p className="text-xs uppercase tracking-[0.2em] text-magenta">{section.eyebrow}</p>}
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-wine">{section.title || 'Atelier update'}</h2>
+            {section.description && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-wine/75">{section.description}</p>}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

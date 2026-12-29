@@ -9,13 +9,13 @@ import {
 } from '../controllers/serviceController.js';
 import { getServiceWithDesigns } from '../controllers/serviceDesignController.js';
 import { authenticate, authorize } from '../middleware/auth.js';
-import { createImageUpload } from '../middleware/upload.js';
+import { createMemoryImageUpload } from '../middleware/upload.js';
 import { handleValidation } from '../middleware/validate.js';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
 const router = Router();
-const uploadServiceImage = createImageUpload('services');
+const uploadServiceImage = createMemoryImageUpload(1);
 
 function optionalAuth(req, _res, next) {
   const authHeader = req.headers.authorization;
@@ -41,6 +41,7 @@ router.post(
     body('title').trim().notEmpty().withMessage('Service title is required'),
     body('category').trim().notEmpty().withMessage('Category is required'),
     body('description').trim().notEmpty().withMessage('Description is required'),
+    body('slug').optional({ checkFalsy: true }).isLength({ min: 2, max: 120 }).withMessage('Slug must be between 2 and 120 characters'),
   ],
   handleValidation,
   createService
@@ -55,6 +56,7 @@ router.put(
     body('title').optional().trim().notEmpty().withMessage('Title cannot be empty'),
     body('category').optional().trim().notEmpty().withMessage('Category cannot be empty'),
     body('description').optional().trim().notEmpty().withMessage('Description cannot be empty'),
+    body('slug').optional({ checkFalsy: true }).isLength({ min: 2, max: 120 }).withMessage('Slug must be between 2 and 120 characters'),
   ],
   handleValidation,
   updateService

@@ -55,7 +55,7 @@ Full-stack production web application for **Ninila Designs**, a bespoke ladies t
 
 3. Access the application:
    - **Website:** `http://localhost:8080`
-   - **Admin Portal:** `http://localhost:8080/admin`
+   - **Admin Portal:** `http://localhost:8080/admin/login` (dashboard: `/admin/dashboard`)
    - **API Health:** `http://localhost:8080/api/health`
 
 ---
@@ -85,6 +85,8 @@ npm run dev            # Starts Vite dev server on http://localhost:5173
 ### Render and Vercel Environment
 
 - Render backend: set `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CORS_ORIGIN` in the service environment. Include the deployed Vercel origin in the comma-separated `CORS_ORIGIN` value.
+- Admin password recovery: set `FRONTEND_URL` plus `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, and `MAIL_FROM` on the backend. SMTP credentials stay server-side. Reset links expire after 30 minutes.
+- The first administrator is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` on initial database setup. Use a unique password with at least 12 characters and configure these only as private backend environment variables.
 - Vercel frontend: set `VITE_API_BASE_URL` to the Render backend URL ending in `/api`, then redeploy. Vite embeds this value at build time.
 
 ---

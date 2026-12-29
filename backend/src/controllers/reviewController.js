@@ -13,10 +13,10 @@ export async function listPublicReviews(_req, res, next) {
   try {
     const [reviewsRes, distRes] = await Promise.all([
       query(
-        `SELECT id, customer_name, rating, review_title, review_text, status, created_at
+        `SELECT id, customer_name, rating, review_title, review_text, status, is_featured, created_at
          FROM reviews
          WHERE status = 'approved'
-         ORDER BY created_at DESC`
+         ORDER BY is_featured DESC, created_at DESC`
       ),
       query(
         `SELECT rating, COUNT(*)::int AS count
@@ -100,10 +100,10 @@ export async function listAdminReviews(req, res, next) {
     }
 
     const result = await query(
-      `SELECT id, customer_name, rating, review_title, review_text, status, created_at, updated_at
+      `SELECT id, customer_name, rating, review_title, review_text, status, is_featured, created_at, updated_at
        FROM reviews
        ${whereClause}
-       ORDER BY created_at DESC`,
+       ORDER BY is_featured DESC, created_at DESC`,
       params
     );
 
@@ -116,18 +116,21 @@ export async function listAdminReviews(req, res, next) {
 export async function updateReviewStatus(req, res, next) {
   try {
     const { id } = req.params;
-    const { status } = req.body;
+    const { status, is_featured: isFeatured } = req.body;
 
-    if (!VALID_REVIEW_STATUSES.includes(status)) {
+    if (status !== undefined && !VALID_REVIEW_STATUSES.includes(status)) {
       return next(new AppError('Invalid review status. Must be pending, approved, or rejected.', 400));
+    }
+    if (status === undefined && typeof isFeatured !== 'boolean') {
+      return next(new AppError('Provide a review status or featured setting', 400));
     }
 
     const result = await query(
       `UPDATE reviews
-       SET status = $1, updated_at = NOW()
-       WHERE id = $2
-       RETURNING id, customer_name, rating, review_title, review_text, status, created_at, updated_at`,
-      [status, id]
+       SET status = COALESCE($1, status), is_featured = COALESCE($2, is_featured), updated_at = NOW()
+       WHERE id = $3
+       RETURNING id, customer_name, rating, review_title, review_text, status, is_featured, created_at, updated_at`,
+      [status ?? null, typeof isFeatured === 'boolean' ? isFeatured : null, id]
     );
 
     if (result.rows.length === 0) {

@@ -17,6 +17,8 @@ import enquiryRoutes from './routes/enquiryRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { publicReviewRouter, adminReviewRouter } from './routes/reviewRoutes.js';
 import serviceDesignRoutes from './routes/serviceDesignRoutes.js';
+import contentRoutes from './routes/contentRoutes.js';
+import serviceDesignCategoryRoutes from './routes/serviceDesignCategoryRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -34,6 +36,9 @@ export function createApp() {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+  if (env.nodeEnv !== 'production') {
+    allowedOrigins.push('http://localhost:5173', 'http://localhost:5174', 'http://localhost:8080', 'http://localhost:8081');
+  }
 
   app.use(
     cors({
@@ -76,12 +81,14 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/content', contentRoutes);
   app.use('/api/services', serviceRoutes);
   app.use('/api/gallery', galleryRoutes);
   app.use('/api/bookings', bookingRoutes);
   app.use('/api/customers', customerRoutes);
   app.use('/api/enquiries', enquiryRoutes);
   app.use('/api/admin/service-designs', serviceDesignRoutes);
+  app.use('/api/admin/service-design-categories', serviceDesignCategoryRoutes);
   app.use('/api/admin/reviews', adminReviewRouter);
   app.use('/api/admin', adminRoutes);
   app.use('/api/reviews', publicReviewRouter);

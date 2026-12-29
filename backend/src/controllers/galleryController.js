@@ -4,7 +4,7 @@ import {
   uploadBufferToCloudinary,
   deleteFromCloudinary,
   verifyCloudinaryConnection,
-} from '../config/cloudinary.js';
+} from '../services/cloudinaryService.js';
 
 export async function listGallery(req, res, next) {
   try {

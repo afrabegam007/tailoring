@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { X, ChevronLeft, ChevronRight, Upload, Sparkles, Maximize2 } from 'lucide-react';
-import { api, getAuthToken } from '../services/api';
+import { X, ChevronLeft, ChevronRight, Sparkles, Maximize2 } from 'lucide-react';
+import { api } from '../services/api';
 
 export default function GalleryPage() {
   const [items, setItems] = useState([]);
@@ -10,18 +10,6 @@ export default function GalleryPage() {
   const [error, setError] = useState('');
 
   const [lightboxIndex, setLightboxIndex] = useState(null);
-  const [showUpload, setShowUpload] = useState(false);
-  const [uploadForm, setUploadForm] = useState({
-    title: '',
-    category: 'Bridal Blouse',
-    description: '',
-    file: null,
-  });
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-
-  const isAdmin = Boolean(getAuthToken());
-
   const fetchGallery = useCallback(async (category) => {
     setLoading(true);
     try {
@@ -51,31 +39,6 @@ export default function GalleryPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightboxIndex, items.length]);
 
-  const handleUploadSubmit = async (e) => {
-    e.preventDefault();
-    if (!uploadForm.file) {
-      setUploadError('Please choose an image file (JPG, PNG, or WEBP).');
-      return;
-    }
-    setUploading(true);
-    setUploadError('');
-    try {
-      const fd = new FormData();
-      fd.append('title', uploadForm.title);
-      fd.append('category', uploadForm.category);
-      fd.append('description', uploadForm.description);
-      fd.append('image', uploadForm.file);
-      await api.createGalleryItem(fd);
-      setShowUpload(false);
-      setUploadForm({ title: '', category: 'Bridal Blouse', description: '', file: null });
-      await fetchGallery(activeCategory);
-    } catch (err) {
-      setUploadError(err.message || 'Upload failed');
-    } finally {
-      setUploading(false);
-    }
-  };
-
   return (
     <div className="riso-paper py-12 sm:py-16 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -90,68 +53,7 @@ export default function GalleryPage() {
             </h1>
           </div>
 
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setShowUpload((prev) => !prev)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-burgundy text-ivory text-xs uppercase tracking-[0.16em] font-medium hover:bg-wine transition-colors"
-            >
-              <Upload className="w-4 h-4 text-gold-light" />
-              Admin Upload Photo
-            </button>
-          )}
         </div>
-
-        {/* Admin Quick Upload Panel */}
-        {isAdmin && showUpload && (
-          <form
-            onSubmit={handleUploadSubmit}
-            className="mt-6 riso-card rounded-2xl p-6 border border-gold/40 space-y-4 max-w-2xl"
-          >
-            <h2 className="font-serif text-2xl font-semibold text-wine">Add Lookbook Photograph</h2>
-            {uploadError && <p className="text-sm text-burgundy font-medium">{uploadError}</p>}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input
-                type="text"
-                required
-                placeholder="Title (e.g., Burgundy Bridal Blouse)"
-                value={uploadForm.title}
-                onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })}
-                className="px-4 py-2.5 rounded-xl bg-ivory border border-gold/35 text-sm focus:outline-none focus:border-burgundy"
-              />
-              <input
-                type="text"
-                required
-                placeholder="Category (e.g., Aari Embroidery)"
-                value={uploadForm.category}
-                onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })}
-                className="px-4 py-2.5 rounded-xl bg-ivory border border-gold/35 text-sm focus:outline-none focus:border-burgundy"
-              />
-            </div>
-            <textarea
-              rows={2}
-              placeholder="Short editorial description..."
-              value={uploadForm.description}
-              onChange={(e) => setUploadForm({ ...uploadForm, description: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-ivory border border-gold/35 text-sm focus:outline-none focus:border-burgundy"
-            />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => setUploadForm({ ...uploadForm, file: e.target.files?.[0] || null })}
-                className="text-xs text-wine"
-              />
-              <button
-                type="submit"
-                disabled={uploading}
-                className="px-5 py-2 rounded-full bg-burgundy text-ivory text-xs uppercase tracking-[0.16em] disabled:opacity-50"
-              >
-                {uploading ? 'Uploading...' : 'Publish to Gallery'}
-              </button>
-            </div>
-          </form>
-        )}
 
         {/* Category Filters */}
         <div className="mt-8 flex flex-wrap gap-2">
