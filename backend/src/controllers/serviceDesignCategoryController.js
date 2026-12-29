@@ -9,7 +9,7 @@ export async function listDesignCategories(_req, res, next) {
        FROM service_design_categories c
        JOIN services s ON s.id = c.service_id
        LEFT JOIN service_designs d ON d.service_id = c.service_id AND d.category = c.name
-       GROUP BY c.id, s.title
+       GROUP BY c.id, s.title, s.sort_order
        ORDER BY s.sort_order, c.sort_order, c.id`
     );
     return res.json({ categories: result.rows });
