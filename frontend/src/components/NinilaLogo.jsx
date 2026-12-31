@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function NinilaLogo({ size = 'md', light = false, showWordmark = true, navbarEmblem = false, brandName = 'Ninila Designs', tagline = 'Ladies Tailoring & Couture', logoUrl = '/ninila-brand-logo.png' }) {
+export default function NinilaLogo({ size = 'md', light = false, showWordmark = true, navbarEmblem = false, brandName = 'Ninila Designs', tagline = 'Ladies Tailoring & Couture', logoUrl = '/ninila-needle-n-circle.svg' }) {
   const dim = navbarEmblem
     ? 'h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12'
     : size === 'lg' ? 'w-20 h-20' : size === 'sm' ? 'h-7 w-7 sm:h-9 sm:w-9 lg:h-10 lg:w-10' : 'w-11 h-11';
@@ -10,18 +10,12 @@ export default function NinilaLogo({ size = 'md', light = false, showWordmark = 
 
   return (
     <div className={`inline-flex items-center ${gap} select-none`}>
-      <span className={`relative inline-flex ${dim} shrink-0 overflow-hidden rounded-full ${navbarEmblem ? 'navbar-logo-emblem' : 'bg-wine shadow-md'}`}>
+      <span className={`relative inline-flex ${dim} shrink-0 items-center justify-center rounded-full ${navbarEmblem ? 'navbar-logo-emblem' : ''}`}>
         <img
           src={logoUrl}
           alt={showWordmark ? '' : 'Ninila Designs official logo'}
           aria-hidden={showWordmark ? 'true' : undefined}
-          className={`absolute max-w-none ${navbarEmblem ? 'navbar-logo-emblem-art' : ''}`}
-          style={{
-            width: navbarEmblem ? '260%' : '250%',
-            height: '250%',
-            left: navbarEmblem ? '-83%' : '-87.5%',
-            top: navbarEmblem ? '-43%' : '-45%',
-          }}
+          className={`h-full w-full rounded-full object-contain ${navbarEmblem ? 'navbar-logo-emblem-art' : ''}`}
         />
       </span>
       {showWordmark && (

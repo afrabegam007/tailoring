@@ -38,38 +38,14 @@
     0 1px 0 rgba(255, 255, 255, 0.8) inset;
 }
 
-/* Premium, compact seal used only by the navbar logo. */
+/* Premium circular Needle N seal used by the navbar logo. */
 .navbar-logo-emblem {
   isolation: isolate;
-  background: radial-gradient(circle at 32% 25%, #65172d 0%, #4b0d20 56%, #330815 100%);
-  box-shadow: 0 2px 8px rgba(45, 9, 20, 0.2), inset 0 0 0 1px rgba(255, 235, 184, 0.08);
-}
-
-.navbar-logo-emblem::before,
-.navbar-logo-emblem::after {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.navbar-logo-emblem::before {
-  inset: 0;
-  border: 1px solid transparent;
-  background: linear-gradient(#4b0d20, #4b0d20) padding-box,
-    linear-gradient(140deg, #f0d78e, #a77c36 48%, #e6c875) border-box;
-}
-
-.navbar-logo-emblem::after {
-  inset: 4px;
-  border: 1px solid rgba(226, 195, 119, 0.66);
-  box-shadow: inset 0 0 0 1px rgba(255, 239, 190, 0.08);
+  box-shadow: 0 2px 8px rgba(45, 9, 20, 0.2);
 }
 
 .navbar-logo-emblem-art {
   z-index: 1;
-  filter: brightness(1.38) contrast(1.2) saturate(1.08);
 }
 
 /* Soft editorial sheen on hover */
@@ -106,7 +82,7 @@
   scrollbar-width: none;
 }
 
-/* Full-viewport needle-and-thread N brand reveal */
+/* Full-viewport golden Needle N intro animation */
 .intro-screen {
   isolation: isolate;
   background: #0d0205;
@@ -116,121 +92,120 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 48%, #270711 0%, #18040a 48%, #0d0205 100%);
-  animation: introBackgroundFade 1s ease-out both;
+  background: radial-gradient(ellipse at 50% 48%, #2c0814 0%, #1a040c 48%, #0d0205 100%);
+  animation: introBackgroundFade 0.45s ease-out both;
 }
 
 .intro-aura {
   position: absolute;
   z-index: 0;
-  width: min(78vw, 760px);
-  height: min(78vw, 760px);
+  left: 50%;
+  top: 44%;
+  width: min(72vw, 460px);
+  height: min(72vw, 460px);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(147, 20, 43, 0.26) 0%, rgba(115, 10, 30, 0.12) 38%, transparent 72%);
-  animation: introAuraPulse 2.15s ease-out both;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(214, 172, 86, 0.16) 0%, rgba(140, 26, 50, 0.14) 42%, transparent 72%);
+  animation: introAuraPulse 2s ease-out both;
+  transition: opacity 0.6s ease-out;
 }
 
-.intro-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(0.75rem, 1.8vh, 1.4rem);
+.intro-aura-leaving {
+  opacity: 0;
 }
 
-.intro-symbol-stage {
-  position: relative;
+.intro-logo-flight {
+  position: absolute;
   z-index: 1;
-  width: min(48vh, 86vw, 520px);
-  height: min(70vh, 680px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: introNReveal 2s cubic-bezier(0.2, 0.72, 0.2, 1) 1s both;
+  left: 50%;
+  top: 44%;
+  width: min(44vw, 44vh, 220px);
+  height: min(44vw, 44vh, 220px);
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+.intro-logo-moving {
+  transition: transform 650ms cubic-bezier(0.32, 0.72, 0.22, 1);
 }
 
 .intro-symbol {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0 8px rgba(197, 146, 44, 0.24));
+  filter: drop-shadow(0 0 10px rgba(203, 152, 54, 0.22));
 }
 
-.intro-needle-body {
+.intro-needle-line,
+.intro-diagonal-line,
+.intro-right-line {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+}
+
+.intro-needle-line {
+  animation: introNeedleDraw 0.9s cubic-bezier(0.22, 0.7, 0.24, 1) 0.05s forwards;
+}
+
+.intro-diagonal-line {
+  animation: introNeedleDraw 0.95s cubic-bezier(0.22, 0.7, 0.24, 1) 0.65s forwards;
+}
+
+.intro-right-line {
+  animation: introNeedleDraw 0.8s cubic-bezier(0.22, 0.7, 0.24, 1) 1.2s forwards;
+}
+
+.intro-loop-line {
   opacity: 0;
-  clip-path: inset(100% 0 0 0);
-  animation: introNeedleDraw 1.05s cubic-bezier(0.2, 0.7, 0.25, 1) 1.05s forwards;
+  animation: introFadeIn 0.3s ease-out 1.75s forwards;
 }
 
-.intro-needle-sweep {
-  opacity: 0;
-  animation: introNeedleLightSweep 1.05s cubic-bezier(0.18, 0.68, 0.28, 1) 1.1s both;
-}
-
-.intro-needle-eye {
-  fill: #140309;
-  stroke: #FFE9A8;
-  stroke-width: 1.2;
-  opacity: 0;
-  animation: introEyeReveal 0.3s ease-out 1.8s forwards;
-}
-
-.intro-thread-base,
-.intro-thread-trace {
-  stroke-dasharray: 940;
-  stroke-dashoffset: 940;
-  animation: introThreadDraw 0.85s cubic-bezier(0.22, 0.7, 0.22, 1) 2s forwards;
-}
-
-.intro-thread-trace {
-  animation-delay: 2.08s;
-  opacity: 0.76;
-}
-
-.intro-metal-sweep {
-  opacity: 0;
-  transform-box: fill-box;
-  animation: introMetalSweep 0.7s cubic-bezier(0.18, 0.68, 0.28, 1) 2.2s both;
-}
-
-.intro-red-streak {
-  position: absolute;
-  z-index: 0;
-  height: 1px;
-  width: min(76vw, 900px);
-  background: linear-gradient(90deg, transparent, rgba(145, 17, 39, 0.72), rgba(225, 67, 68, 0.24), transparent);
-  box-shadow: 0 0 16px rgba(133, 14, 34, 0.46);
+.intro-needle-fill,
+.intro-diagonal-fill,
+.intro-right-fill {
   opacity: 0;
 }
 
-.intro-red-streak-one {
-  top: 34%;
-  left: -18%;
-  transform: rotate(-14deg);
-  animation: introRedStreak 1.3s ease-out 1s both;
+.intro-needle-fill {
+  animation: introFillIn 0.35s ease-out 0.8s forwards;
 }
 
-.intro-red-streak-two {
-  right: -22%;
-  bottom: 28%;
-  transform: rotate(11deg);
-  animation: introRedStreak 1.3s ease-out 1.6s both reverse;
+.intro-diagonal-fill {
+  animation: introFillIn 0.35s ease-out 1.5s forwards;
+}
+
+.intro-right-fill {
+  animation: introFillIn 0.3s ease-out 1.9s forwards;
+}
+
+.intro-highlight {
+  opacity: 0;
+  animation: introFadeIn 0.4s ease-out 1.9s forwards;
+}
+
+.intro-shine {
+  opacity: 0;
+  animation: introShineSweep 0.65s cubic-bezier(0.2, 0.68, 0.26, 1) 1.55s both;
 }
 
 .intro-brand {
-  position: relative;
+  position: absolute;
   z-index: 2;
-  width: 100%;
+  left: 0;
+  right: 0;
+  bottom: clamp(2.5rem, 10vh, 6rem);
   padding: 0 1rem;
+  text-align: center;
   opacity: 0;
-  transform: translateY(12px);
+  transition: opacity 0.35s ease-out;
 }
 
 .intro-brand-visible {
-  animation: introBrandReveal 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: introBrandReveal 0.7s ease-out 1.35s both;
+}
+
+.intro-brand-leaving {
+  opacity: 0;
 }
 
 @keyframes introBackgroundFade {
@@ -238,53 +213,52 @@
   to { opacity: 1; }
 }
 
-@keyframes introNReveal {
-  0% { opacity: 0; transform: scale(0.78) rotate(-3deg); filter: brightness(0.35); }
-  56% { opacity: 1; transform: scale(1.035) rotate(0.4deg); filter: brightness(1.28); }
-  100% { opacity: 1; transform: scale(1) rotate(0); filter: brightness(1); }
+@keyframes introAuraPulse {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.78); }
+  52% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
 }
 
 @keyframes introNeedleDraw {
-  0% { opacity: 0; clip-path: inset(100% 0 0 0); }
-  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+  to { stroke-dashoffset: 0; }
 }
 
-@keyframes introNeedleLightSweep {
-  0% { opacity: 0; transform: translateY(18px); }
-  16% { opacity: 0.9; }
-  100% { opacity: 0; transform: translateY(-310px); }
+@keyframes introFillIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes introThreadDraw {
-  0% { stroke-dashoffset: 940; }
-  100% { stroke-dashoffset: 0; }
+@keyframes introFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes introEyeReveal {
-  from { opacity: 0; transform: scale(0.4) rotate(17deg); }
-  to { opacity: 1; transform: scale(1) rotate(17deg); }
-}
-
-@keyframes introMetalSweep {
-  0% { opacity: 0; transform: translateX(-60px); }
-  12% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(470px); }
-}
-
-@keyframes introAuraPulse {
-  0% { opacity: 0; transform: scale(0.68); }
-  52% { opacity: 1; transform: scale(1.05); }
-  100% { opacity: 0.7; transform: scale(1); }
-}
-
-@keyframes introRedStreak {
-  0% { opacity: 0; translate: -14vw 0; }
-  48% { opacity: 0.82; }
-  100% { opacity: 0; translate: 25vw 0; }
+@keyframes introShineSweep {
+  0% { opacity: 0; transform: translateX(-40px) rotate(18deg); }
+  22% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateX(740px) rotate(18deg); }
 }
 
 @keyframes introBrandReveal {
-  0% { opacity: 0; transform: translateY(12px); filter: blur(5px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .intro-screen,
+  .intro-screen::before,
+  .intro-aura,
+  .intro-needle-line,
+  .intro-diagonal-line,
+  .intro-right-line,
+  .intro-loop-line,
+  .intro-needle-fill,
+  .intro-diagonal-fill,
+  .intro-right-fill,
+  .intro-highlight,
+  .intro-shine,
+  .intro-brand {
+    animation: none !important;
+    transition: none !important;
+  }
+}

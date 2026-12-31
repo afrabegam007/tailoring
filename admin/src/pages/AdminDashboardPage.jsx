@@ -490,6 +490,7 @@ export default function AdminDashboardPage() {
         <header className="admin-topbar sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-wine/8 bg-ivory/90 px-4 backdrop-blur-xl sm:px-7 lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
             <button type="button" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)} className="rounded-xl border border-gold/30 bg-white p-2.5 text-wine lg:hidden"><Menu className="h-5 w-5" /></button>
+            <NinilaLogo size="sm" showWordmark={false} />
             <div className="min-w-0"><p className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-burgundy/65 sm:block">Ninila Designs · Atelier workspace</p><h1 className="truncate font-serif text-xl font-semibold text-charcoal sm:text-2xl">{pageTitle}</h1></div>
           </div>
           <div className="flex items-center gap-3 sm:gap-5"><div className="hidden text-right sm:block"><p className="text-xs font-semibold text-charcoal">{user?.name || 'Atelier Admin'}</p><p className="mt-0.5 text-[10px] capitalize text-wine/55">{user?.role || 'Administrator'}</p></div><span className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-burgundy font-serif text-lg text-gold-light shadow-sm">{user?.name?.[0]?.toUpperCase() || 'N'}</span></div>
