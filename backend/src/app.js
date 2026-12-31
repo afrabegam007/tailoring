@@ -32,25 +32,84 @@ export function createApp() {
     })
   );
 
-  const allowedOrigins = env.corsOrigin
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-  if (env.nodeEnv !== 'production') {
-    allowedOrigins.push('http://localhost:5173', 'http://localhost:5174', 'http://localhost:8080', 'http://localhost:8081');
-  }
+  const normalizeOrigin = (value) => {
+    if (typeof value !== 'string') return '';
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+    try {
+      return new URL(trimmed).origin;
+    } catch {
+      return trimmed.replace(/\/+$/, '');
+    }
+  };
 
-  app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error('CORS policy: Origin not allowed'));
-      },
-      credentials: true,
-    })
-  );
+  // Production origins must be explicitly configured (no wildcard, no
+  // hardcoded deployed domain). Localhost/127.0.0.1 are allowed only in
+  // development so production stays restricted to real frontend/admin domains.
+  const localDevOrigins = [
+    'http://localhost:3000',
+    'http://localhost:4173',
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:8080',
+    'http://localhost:8081',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:4173',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5174',
+    'http://127.0.0.1:8080',
+    'http://127.0.0.1:8081',
+  ];
+
+  const isLocalDevOrigin = (origin) => {
+    try {
+      const { hostname } = new URL(origin);
+      return hostname === 'localhost' || hostname === '127.0.0.1';
+    } catch {
+      return false;
+    }
+  };
+
+  // Configure deployed origins via env (CORS_ORIGIN comma-separated, plus
+  // FRONTEND_URL / ADMIN_URL). These are the actual deployed frontend/admin
+  // domains and must be set explicitly in Render.
+  const configuredOrigins = [
+    ...env.corsOrigin.split(','),
+    env.frontendUrl,
+    env.adminUrl,
+  ]
+    .map(normalizeOrigin)
+    .filter(Boolean)
+    .filter((origin) => env.nodeEnv !== 'production' || !isLocalDevOrigin(origin));
+
+  const allowedOrigins = new Set([
+    ...(env.nodeEnv === 'production' ? [] : localDevOrigins),
+    ...configuredOrigins,
+  ]);
+
+  const corsOptions = {
+    origin(origin, callback) {
+      // Allow non-browser/server-to-server requests with no Origin header.
+      if (!origin) return callback(null, true);
+
+      const normalizedOrigin = normalizeOrigin(origin);
+      if (allowedOrigins.has(normalizedOrigin)) {
+        return callback(null, true);
+      }
+
+      // Deny without throwing so CORS failures are a clean browser CORS block
+      // (no unhandled exception / noisy server error for disallowed origins).
+      return callback(null, false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 204,
+  };
+
+  app.use(cors(corsOptions));
+  // Explicit preflight handler for all routes (supports browser OPTIONS checks).
+  app.options('*', cors(corsOptions));
 
   if (env.nodeEnv !== 'test') {
     app.use(morgan(env.nodeEnv === 'production' ? 'combined' : 'dev'));
