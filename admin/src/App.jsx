@@ -9,7 +9,10 @@ import AdminSetupPage from './pages/AdminSetupPage';
 
 function ScrollOnNavigation() {
   const location = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [location.pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    return undefined;
+  }, [location.pathname]);
   return null;
 }
 

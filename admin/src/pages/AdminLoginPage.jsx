@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Lock, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { api, setAuthToken } from '../services/api';
 import NinilaLogo from '../components/NinilaLogo';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const setupMessage = location.state?.message || '';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -37,6 +39,13 @@ export default function AdminLoginPage() {
             Ninila Designs • Sivakasi
           </p>
         </div>
+
+        {setupMessage && (
+          <div role="status" className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            {setupMessage}
+          </div>
+        )}
 
         {error && (
           <div className="p-3.5 rounded-xl bg-burgundy/10 border border-burgundy/30 text-burgundy text-sm flex items-center gap-2">
@@ -91,11 +100,19 @@ export default function AdminLoginPage() {
             {loading ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
-        <p className="text-center text-sm text-wine/70">
-          <Link to="/forgot-password" className="font-medium text-burgundy hover:underline">
-            Forgot your password?
-          </Link>
-        </p>
+        <div className="space-y-2 text-center text-sm text-wine/70">
+          <p>
+            <Link to="/forgot-password" className="font-medium text-burgundy hover:underline">
+              Forgot your password?
+            </Link>
+          </p>
+          <p>
+            Need an administrator account?{' '}
+            <Link to="/setup" className="font-semibold text-burgundy hover:underline">
+              Create Account
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

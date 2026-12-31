@@ -2,6 +2,12 @@ const configuredApiBase = (import.meta.env.VITE_API_BASE_URL || '/api').replace(
 const API_BASE = configuredApiBase.endsWith('/api')
   ? configuredApiBase
   : `${configuredApiBase}/api`;
+const REQUEST_TIMEOUT_MS = 15000;
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export function getAuthToken() {
   return localStorage.getItem('ninila_admin_token');
@@ -12,6 +18,16 @@ export function setAuthToken(token) {
     localStorage.setItem('ninila_admin_token', token);
   } else {
     localStorage.removeItem('ninila_admin_token');
+  }
+}
+
+async function fetchWithTimeout(url, options) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -27,28 +43,52 @@ async function request(path, options = {}) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+  const method = (options.method || 'GET').toUpperCase();
+  const maxAttempts = method === 'GET' ? 3 : 1;
 
-  const contentType = response.headers.get('content-type') || '';
-  const data = contentType.includes('application/json')
-    ? await response.json()
-    : await response.text();
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const response = await fetchWithTimeout(`${API_BASE}${path}`, {
+        ...options,
+        headers,
+      });
 
-  if (!response.ok) {
-    const message =
-      (typeof data === 'object' && data?.error) ||
-      (typeof data === 'object' && data?.details?.[0]?.message) ||
-      `Request failed (${response.status})`;
-    const error = new Error(message);
-    error.status = response.status;
-    error.details = data?.details || null;
-    throw error;
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await response.json()
+        : await response.text();
+
+      if (!response.ok) {
+        if (method === 'GET' && RETRYABLE_STATUSES.has(response.status) && attempt < maxAttempts) {
+          await delay(attempt * 800);
+          continue;
+        }
+        const message =
+          (typeof data === 'object' && data?.error) ||
+          (typeof data === 'object' && data?.details?.[0]?.message) ||
+          `Request failed (${response.status})`;
+        const error = new Error(message);
+        error.status = response.status;
+        error.details = data?.details || null;
+        throw error;
+      }
+
+      return data;
+    } catch (err) {
+      const isNetworkOrAbort = err?.name === 'AbortError' || err instanceof TypeError;
+      if (method === 'GET' && isNetworkOrAbort && attempt < maxAttempts) {
+        await delay(attempt * 800);
+        continue;
+      }
+      if (err?.name === 'AbortError') {
+        throw new Error('The server is taking longer than expected to respond. Please try again.');
+      }
+      if (err instanceof TypeError) {
+        throw new Error('Unable to connect to the Ninila Designs server. Please try again.');
+      }
+      throw err;
+    }
   }
-
-  return data;
 }
 
 export const api = {

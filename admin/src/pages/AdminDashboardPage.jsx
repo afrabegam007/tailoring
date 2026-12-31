@@ -141,9 +141,13 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (!getAuthToken()) {
       navigate('/login');
-      return;
+      return undefined;
     }
+    // Do not return loadAll()'s Promise: React treats any non-undefined
+    // useEffect return value as a cleanup function and calls it on cleanup,
+    // causing "TypeError: n is not a function" in the production bundle.
     loadAll();
+    return undefined;
   }, [navigate, loadAll]);
 
   const handleLogout = () => {
