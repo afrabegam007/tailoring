@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function NinilaLogo({ size = 'md', light = false, showWordmark = true, navbarEmblem = false, brandName = 'Ninila Designs', tagline = 'Ladies Tailoring & Couture', logoUrl = '/ninila-needle-n-circle.svg' }) {
+export default function NinilaLogo({ size = 'md', light = false, showWordmark = true, navbarEmblem = false, brandName = 'Ninila Designs', tagline = 'Ladies Tailoring & Couture', logoUrl = '/ninila-official-logo.png' }) {
   const dim = navbarEmblem
     ? 'h-8 w-8 sm:h-10 sm:w-10 lg:h-12 lg:w-12'
     : size === 'lg' ? 'w-20 h-20' : size === 'sm' ? 'h-7 w-7 sm:h-9 sm:w-9 lg:h-10 lg:w-10' : 'w-11 h-11';

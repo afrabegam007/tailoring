@@ -82,7 +82,7 @@
   scrollbar-width: none;
 }
 
-/* Full-viewport golden Needle N intro animation */
+/* Full-viewport official logo intro animation */
 .intro-screen {
   isolation: isolate;
   background: #0d0205;
@@ -129,63 +129,10 @@
   transition: transform 650ms cubic-bezier(0.32, 0.72, 0.22, 1);
 }
 
-.intro-symbol {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 0 10px rgba(203, 152, 54, 0.22));
-}
-
-.intro-needle-line,
-.intro-diagonal-line,
-.intro-right-line {
-  stroke-dasharray: 520;
-  stroke-dashoffset: 520;
-}
-
-.intro-needle-line {
-  animation: introNeedleDraw 0.9s cubic-bezier(0.22, 0.7, 0.24, 1) 0.05s forwards;
-}
-
-.intro-diagonal-line {
-  animation: introNeedleDraw 0.95s cubic-bezier(0.22, 0.7, 0.24, 1) 0.65s forwards;
-}
-
-.intro-right-line {
-  animation: introNeedleDraw 0.8s cubic-bezier(0.22, 0.7, 0.24, 1) 1.2s forwards;
-}
-
-.intro-loop-line {
-  opacity: 0;
-  animation: introFadeIn 0.3s ease-out 1.75s forwards;
-}
-
-.intro-needle-fill,
-.intro-diagonal-fill,
-.intro-right-fill {
-  opacity: 0;
-}
-
-.intro-needle-fill {
-  animation: introFillIn 0.35s ease-out 0.8s forwards;
-}
-
-.intro-diagonal-fill {
-  animation: introFillIn 0.35s ease-out 1.5s forwards;
-}
-
-.intro-right-fill {
-  animation: introFillIn 0.3s ease-out 1.9s forwards;
-}
-
-.intro-highlight {
-  opacity: 0;
-  animation: introFadeIn 0.4s ease-out 1.9s forwards;
-}
-
-.intro-shine {
-  opacity: 0;
-  animation: introShineSweep 0.65s cubic-bezier(0.2, 0.68, 0.26, 1) 1.55s both;
+.intro-official-logo {
+  display: block;
+  object-fit: contain;
+  animation: introLogoReveal 2s cubic-bezier(0.22, 0.7, 0.24, 1) both;
 }
 
 .intro-brand {
@@ -219,24 +166,9 @@
   100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1); }
 }
 
-@keyframes introNeedleDraw {
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes introFillIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes introFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes introShineSweep {
-  0% { opacity: 0; transform: translateX(-40px) rotate(18deg); }
-  22% { opacity: 0.85; }
-  100% { opacity: 0; transform: translateX(740px) rotate(18deg); }
+@keyframes introLogoReveal {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes introBrandReveal {
@@ -248,15 +180,7 @@
   .intro-screen,
   .intro-screen::before,
   .intro-aura,
-  .intro-needle-line,
-  .intro-diagonal-line,
-  .intro-right-line,
-  .intro-loop-line,
-  .intro-needle-fill,
-  .intro-diagonal-fill,
-  .intro-right-fill,
-  .intro-highlight,
-  .intro-shine,
+  .intro-official-logo,
   .intro-brand {
     animation: none !important;
     transition: none !important;
